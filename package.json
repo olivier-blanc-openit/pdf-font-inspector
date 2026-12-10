@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "preview": "ng build && node scripts/serve-dist.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "npm run test:analysis && npm run test:app",
     "test:analysis": "tsc -p tsconfig.analysis.json && vitest run --config vitest.analysis.config.mts",
