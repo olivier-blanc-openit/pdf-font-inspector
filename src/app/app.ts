@@ -1,9 +1,99 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, viewChild } from '@angular/core';
+import { TuiButton, TuiIcon, TuiLoader, TuiRoot } from '@taiga-ui/core';
+import { AnalysisService, LARGE_FILE_BYTES } from './analysis.service';
+import { DropZone } from './report/drop-zone';
+import { FontCard } from './report/font-card';
+import { formatBytes } from './report/format';
+import { HowToRead } from './report/how-to-read';
+import { ReportSummary } from './report/report-summary';
+import { ThemeSwitch } from './shell/theme-switch';
+
+const ERROR_TITLES: Record<string, string> = {
+  'not-pdf': 'This file is not a PDF',
+  encrypted: 'This PDF is encrypted',
+  corrupted: 'This PDF could not be read',
+  read: 'The file could not be opened',
+  worker: 'The analysis failed',
+};
 
 @Component({
-  imports: [],
   selector: 'app-root',
-  styleUrl: './app.scss',
+  imports: [TuiRoot, TuiButton, TuiIcon, TuiLoader, DropZone, ReportSummary, FontCard, HowToRead, ThemeSwitch],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
+  styleUrl: './app.scss',
+  host: {
+    '(window:dragover)': 'onWindowDrag($event)',
+    '(window:drop)': 'onWindowDrop($event)',
+  },
 })
-export class App {}
+export class App {
+  protected readonly analysis = inject(AnalysisService);
+  protected readonly state = this.analysis.state;
+  protected readonly largeLimit = formatBytes(LARGE_FILE_BYTES);
+  protected readonly formatBytes = formatBytes;
+  private readonly results = viewChild<ElementRef<HTMLElement>>('results');
+
+  protected readonly report = computed(() => {
+    const state = this.state();
+    return state.status === 'done' ? state.report : null;
+  });
+  protected readonly failureState = computed(() => {
+    const state = this.state();
+    return state.status === 'error' ? state : null;
+  });
+  protected readonly pendingFile = computed(() => {
+    const state = this.state();
+    return state.status === 'confirm-large' ? state.file : null;
+  });
+  protected readonly analyzingName = computed(() => {
+    const state = this.state();
+    return state.status === 'analyzing' ? state.fileName : '';
+  });
+
+  protected readonly errorTitle = computed(() => {
+    const state = this.state();
+    return state.status === 'error' ? (ERROR_TITLES[state.code] ?? 'The analysis failed') : '';
+  });
+
+  /** Screen-reader announcement of the current state. */
+  protected readonly announcement = computed(() => {
+    const state = this.state();
+    switch (state.status) {
+      case 'analyzing':
+        return `Analyzing ${state.fileName}…`;
+      case 'done':
+        return `Analysis complete. ${state.report.summary.verdict.headline}. ${state.report.summary.verdict.detail}`;
+      case 'error':
+        return `${this.errorTitle()}. ${state.message}`;
+      case 'confirm-large':
+        return 'This file is large: confirm to analyze it.';
+      default:
+        return '';
+    }
+  });
+
+  constructor() {
+    // Move focus to the results heading once a report is shown.
+    effect(() => {
+      if (this.state().status === 'done') queueMicrotask(() => this.results()?.nativeElement.focus());
+    });
+  }
+
+  protected open(file: File): void {
+    this.analysis.open(file);
+  }
+
+  protected onWindowDrag(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+  }
+
+  /** Dropping a file anywhere on the page analyzes it, instead of opening it in the tab. */
+  protected onWindowDrop(event: DragEvent): void {
+    if (event.defaultPrevented) return;
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    event.preventDefault();
+    this.open(file);
+  }
+}

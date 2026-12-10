@@ -1,4 +1,112 @@
-<main>
-  <h1>pdf-font-inspector</h1>
-  <p>Drop a PDF to list its fonts and how each one is stored.</p>
-</main>
+<tui-root>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <tui-icon icon="@tui.file-text" class="brand-icon" aria-hidden="true" />
+        <div>
+          <p class="brand-name">PDF Font Inspector</p>
+          <p class="brand-tagline">Which fonts does this PDF contain, and how are they stored?</p>
+        </div>
+      </div>
+      <app-theme-switch />
+    </header>
+
+    <main class="main">
+      <p class="visually-hidden" aria-live="polite" role="status">{{ announcement() }}</p>
+
+      @switch (state().status) {
+        @case ('idle') {
+          <section class="intro" aria-labelledby="intro-title">
+            <h1 id="intro-title">Inspect the fonts of a PDF</h1>
+            <p>
+              Drop a PDF to list every font it uses and how each one is stored: embedded as a subset, embedded in
+              full, drawn as Type 3 outlines, or not embedded at all. For embedded fonts, the report shows the
+              embedding permissions (fsType) and the copyright and license notices found in the font.
+            </p>
+            <p class="privacy">
+              <tui-icon icon="@tui.shield-check" aria-hidden="true" />
+              <span>Your file never leaves your computer. The analysis runs entirely in this browser tab: nothing is uploaded or stored.</span>
+            </p>
+          </section>
+          <app-drop-zone (fileSelected)="open($event)" />
+        }
+        @case ('confirm-large') {
+          @let pending = pendingFile()!;
+          <section class="panel" aria-labelledby="large-title">
+            <h1 id="large-title">This file is large</h1>
+            <p>
+              <strong>{{ pending.name }}</strong> weighs {{ formatBytes(pending.size) }} (more than {{ largeLimit }}).
+              The analysis may take a while and use a lot of memory in this tab.
+            </p>
+            <div class="actions">
+              <button tuiButton type="button" size="m" (click)="analysis.analyze(pending)">Analyze anyway</button>
+              <button tuiButton type="button" size="m" appearance="secondary" (click)="analysis.reset()">Cancel</button>
+            </div>
+          </section>
+        }
+        @case ('analyzing') {
+          <section class="panel panel_center" aria-busy="true">
+            <tui-loader size="l" />
+            <p>Analyzing <strong>{{ analyzingName() }}</strong>…</p>
+          </section>
+        }
+        @case ('error') {
+          @let failure = failureState()!;
+          <section class="panel panel_error" role="alert" aria-labelledby="error-title">
+            <h1 id="error-title">
+              <tui-icon icon="@tui.circle-alert" aria-hidden="true" />
+              {{ errorTitle() }}
+            </h1>
+            @if (failure.fileName) {
+              <p class="file">{{ failure.fileName }}</p>
+            }
+            @if (failure.code === 'encrypted') {
+              <p>Its fonts are stored encrypted, so they cannot be read without the decryption key.</p>
+              <p>
+                Decrypt a copy first, for example with <a href="https://qpdf.readthedocs.io/" rel="noreferrer">qpdf</a>
+                on your computer, then drop the decrypted copy:
+              </p>
+              <pre class="command"><code>qpdf --decrypt input.pdf decrypted.pdf</code></pre>
+              <p class="hint">A password is needed only if the PDF requires one to open.</p>
+            } @else {
+              <p>{{ failure.message }}</p>
+            }
+          </section>
+          <app-drop-zone [compact]="true" (fileSelected)="open($event)" />
+        }
+        @case ('done') {
+          @let current = report()!;
+          <app-drop-zone [compact]="true" (fileSelected)="open($event)" />
+          <h1 #results tabindex="-1" class="results-title">
+            Fonts in <span class="file-name">{{ current.document.fileName || 'this PDF' }}</span>
+          </h1>
+          @for (warning of current.warnings; track warning) {
+            <p class="doc-warning" role="note">
+              <tui-icon icon="@tui.triangle-alert" aria-hidden="true" />
+              {{ warning }}
+            </p>
+          }
+          <app-report-summary [report]="current" />
+          @if (current.groups.length) {
+            <section class="fonts" aria-labelledby="fonts-title">
+              <h2 id="fonts-title">Fonts ({{ current.groups.length }})</h2>
+              @for (group of current.groups; track group.key) {
+                <app-font-card [group]="group" />
+              }
+            </section>
+          }
+        }
+      }
+
+      <app-how-to-read />
+    </main>
+
+    <footer class="footer">
+      <p>
+        PDF Font Inspector runs entirely in your browser: no upload, no tracking, no cookies.
+        Free software under the MIT License.
+      </p>
+      <p>The report describes the file's technical content. It is not legal advice about font licenses.</p>
+    </footer>
+  </div>
+</tui-root>
