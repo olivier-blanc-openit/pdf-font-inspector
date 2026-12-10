@@ -23,9 +23,7 @@ npm start            # development server on http://localhost:4200
 To try the production build (strict CSP, relative base URL) the way GitHub Pages will serve it:
 
 ```bash
-npm run build
-python3 -m http.server 8080 --directory dist/pdf-font-inspector/browser
-# open http://localhost:8080/
+npm run preview      # builds, then serves on http://localhost:8080 (another port: npm run preview -- 9000)
 ```
 
 Drop a PDF on the page, or use **Choose a PDF**. Dropping another file replaces the report.
