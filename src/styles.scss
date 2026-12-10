@@ -1,1 +1,198 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * OpenIT palette mapped onto Taiga UI theme variables.
+ * Primary #3A7CA5 and navy #495E7E scales, body text #525252,
+ * Poppins for headings and Nunito Sans for text (self-hosted, OFL).
+ * Status colors (positive, warning, negative) are used only for statuses.
+ */
+
+:root,
+[tuiTheme='light'] {
+  --oi-primary-50: #f5fafb;
+  --oi-primary-100: #ebf5f8;
+  --oi-primary-200: #d8e8f0;
+  --oi-primary-300: #c5dce8;
+  --oi-primary-500: #8fb8d4;
+  --oi-primary-600: #5da1c7;
+  --oi-primary-700: #3a7ca5;
+  --oi-primary-800: #2d6285;
+  --oi-primary-900: #204765;
+  --oi-navy-100: #e1e8f0;
+  --oi-navy-200: #c3d1e0;
+  --oi-navy-600: #5a708f;
+  --oi-navy-700: #495e7e;
+  --oi-navy-900: #27325c;
+
+  --tui-typography-family-text: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tui-typography-family-display: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --tui-background-base: #ffffff;
+  --tui-background-base-alt: var(--oi-primary-50);
+  --tui-background-neutral-1: var(--oi-primary-100);
+  --tui-background-neutral-1-hover: var(--oi-primary-200);
+  --tui-background-neutral-1-pressed: var(--oi-primary-300);
+  --tui-background-accent-1: var(--oi-primary-700);
+  --tui-background-accent-1-hover: var(--oi-primary-800);
+  --tui-background-accent-1-pressed: var(--oi-primary-900);
+  --tui-text-primary-on-accent-1: #ffffff;
+  --tui-text-primary: var(--oi-navy-900);
+  --tui-text-secondary: #525252;
+  --tui-text-tertiary: var(--oi-navy-600);
+  --tui-text-action: var(--oi-primary-700);
+  --tui-text-action-hover: var(--oi-primary-800);
+  --tui-border-normal: var(--oi-navy-200);
+  --tui-border-hover: var(--oi-navy-600);
+  --tui-border-focus: var(--oi-primary-700);
+
+  /* App tokens */
+  --app-surface: #ffffff;
+  --app-surface-muted: var(--oi-primary-50);
+  --app-border: var(--oi-navy-100);
+  --app-shadow: 0 1px 2px rgba(39, 50, 92, 0.06), 0 2px 8px rgba(39, 50, 92, 0.05);
+  --app-ok-bg: #e7f6ee;
+  --app-ok-fg: #17643f;
+  --app-warning-bg: #fff4d6;
+  --app-warning-fg: #7a4b00;
+  --app-danger-bg: #fde8e7;
+  --app-danger-fg: #a3150d;
+  --app-info-bg: var(--oi-primary-100);
+  --app-info-fg: var(--oi-primary-900);
+  --app-neutral-bg: var(--oi-navy-100);
+  --app-neutral-fg: var(--oi-navy-900);
+  --app-type3-bg: #efeafb;
+  --app-type3-fg: #4b2d8f;
+}
+
+[tuiTheme='dark'] {
+  --tui-background-base: #121829;
+  --tui-background-base-alt: #182036;
+  --tui-background-elevation-1: #182036;
+  --tui-background-elevation-2: #1e2742;
+  --tui-background-elevation-3: #24304f;
+  --tui-background-neutral-1: rgba(143, 184, 212, 0.12);
+  --tui-background-neutral-1-hover: rgba(143, 184, 212, 0.2);
+  --tui-background-neutral-1-pressed: rgba(143, 184, 212, 0.28);
+  --tui-background-accent-1: var(--oi-primary-500);
+  --tui-background-accent-1-hover: var(--oi-primary-300);
+  --tui-background-accent-1-pressed: var(--oi-primary-600);
+  --tui-text-primary-on-accent-1: #0e1424;
+  --tui-text-primary: #edf2f7;
+  --tui-text-secondary: #c3cddb;
+  --tui-text-tertiary: #9aabc2;
+  --tui-text-action: var(--oi-primary-500);
+  --tui-text-action-hover: var(--oi-primary-300);
+  --tui-border-normal: rgba(195, 209, 224, 0.2);
+  --tui-border-hover: rgba(195, 209, 224, 0.45);
+  --tui-border-focus: var(--oi-primary-500);
+
+  --app-surface: #182036;
+  --app-surface-muted: #141b2e;
+  --app-border: rgba(195, 209, 224, 0.14);
+  --app-shadow: none;
+  --app-ok-bg: rgba(74, 201, 155, 0.16);
+  --app-ok-fg: #8fe3c1;
+  --app-warning-bg: rgba(255, 199, 0, 0.16);
+  --app-warning-fg: #ffd966;
+  --app-danger-bg: rgba(255, 77, 77, 0.18);
+  --app-danger-fg: #ffa3a3;
+  --app-info-bg: rgba(143, 184, 212, 0.16);
+  --app-info-fg: #c5dce8;
+  --app-neutral-bg: rgba(195, 209, 224, 0.12);
+  --app-neutral-fg: #dbe3ee;
+  --app-type3-bg: rgba(170, 140, 255, 0.18);
+  --app-type3-fg: #d3c4ff;
+}
+
+html {
+  background: var(--tui-background-base);
+}
+
+body {
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font-family: var(--tui-typography-family-text);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--tui-typography-family-display);
+  color: var(--tui-text-primary);
+  margin: 0;
+  line-height: 1.25;
+}
+
+code,
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+}
+
+a {
+  color: var(--tui-text-action);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Status pills shared by the report components. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  background: var(--app-neutral-bg);
+  color: var(--app-neutral-fg);
+
+  &[data-tone='ok'],
+  &[data-tone='subset'] {
+    background: var(--app-ok-bg);
+    color: var(--app-ok-fg);
+  }
+  &[data-tone='full'] {
+    background: var(--app-info-bg);
+    color: var(--app-info-fg);
+  }
+  &[data-tone='type3'] {
+    background: var(--app-type3-bg);
+    color: var(--app-type3-fg);
+  }
+  &[data-tone='warning'],
+  &[data-tone='not-embedded'] {
+    background: var(--app-warning-bg);
+    color: var(--app-warning-fg);
+  }
+  &[data-tone='danger'] {
+    background: var(--app-danger-bg);
+    color: var(--app-danger-fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

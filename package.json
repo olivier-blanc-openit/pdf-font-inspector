@@ -13,6 +13,7 @@
   "private": true,
   "packageManager": "npm@11.20.0",
   "dependencies": {
+    "@angular/cdk": "22.3.3",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
@@ -20,6 +21,14 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@cantoo/pdf-lib": "2.11.1",
+    "@fontsource/nunito-sans": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
+    "@taiga-ui/cdk": "5.36.0",
+    "@taiga-ui/core": "5.36.0",
+    "@taiga-ui/i18n": "5.36.0",
+    "@taiga-ui/icons": "5.36.0",
+    "@taiga-ui/kit": "5.36.0",
+    "@taiga-ui/styles": "5.36.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
