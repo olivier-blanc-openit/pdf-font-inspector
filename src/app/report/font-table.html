@@ -14,7 +14,9 @@
         <th scope="col" class="col-font"><app-term [help]="glossary.font">Font</app-term></th>
         <th scope="col" class="col-storage"><app-term [help]="glossary.storage">Storage</app-term></th>
         <th scope="col" class="col-permissions"><app-term [help]="glossary.permissions">Permissions</app-term></th>
-        <th scope="col" class="col-license"><app-term [help]="glossary.license">License</app-term></th>
+        @if (showLicense()) {
+          <th scope="col" class="col-license"><app-term [help]="glossary.license">License</app-term></th>
+        }
         <th scope="col" class="col-pages"><app-term [help]="glossary.pages">Pages</app-term></th>
         <th scope="col" class="col-alerts"><app-term [help]="glossary.alerts">Alerts</app-term></th>
       </tr>
@@ -54,9 +56,11 @@
           <td [class.muted]="!row.group.objects[0].program?.fsType">
             <app-term [help]="row.permissionsHelp">{{ row.permissions }}</app-term>
           </td>
-          <td class="license" [class.muted]="!row.license">
-            <app-term [help]="row.licenseHelp">{{ row.license ?? 'Not stated in the file' }}</app-term>
-          </td>
+          @if (showLicense()) {
+            <td class="license" [class.muted]="!row.license">
+              <app-term [help]="row.licenseHelp">{{ row.license ?? 'Not stated in the file' }}</app-term>
+            </td>
+          }
           <td>{{ row.pages }}</td>
           <td>
             @if (row.group.alerts.length) {
@@ -74,7 +78,7 @@
         </tr>
         @if (open) {
           <tr class="details-row" [id]="row.id + '-details'">
-            <td colspan="6">
+            <td [attr.colspan]="showLicense() ? 6 : 5">
               <app-font-details [group]="row.group" />
             </td>
           </tr>

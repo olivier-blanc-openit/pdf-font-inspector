@@ -50,11 +50,11 @@ Drop a PDF on the page, or use **Choose a PDF**. Dropping another file replaces 
   - Font;
   - Storage, with the PDF type underneath;
   - Permissions (fsType);
-  - License (from the font's `name` table, or "Not stated in the file");
+  - License, only when at least one font declares one in its `name` table (IDs 13 and 14): the PDF itself never states a license;
   - Pages;
   - Alerts.
 
-  A row unfolds into a key/value list: copyright, trademark, manufacturer, license and URL, fsType, glyph counts (including the glyphs that really have outlines in a subset), the **characters included** (from the ToUnicode map, grouped by Unicode block, with their U+XXXX values), program stream and size, PDF type, encoding, ToUnicode, sfnt tables (each one explained in a tooltip) and PDF objects.
+  A row unfolds into a key/value list: copyright, trademark, manufacturer, license and URL (when declared), fsType, glyph counts (including the glyphs that really have outlines in a subset), the **characters included** (from the ToUnicode map, grouped by Unicode block, with their U+XXXX values), program stream and size, PDF type, encoding, ToUnicode, sfnt tables (each one explained in a tooltip) and PDF objects.
 - **Document**: the Info dictionary as a key/value list.
 - **Alerts**:
   - red: a font whose `fsType` says "restricted license" (2) is embedded;

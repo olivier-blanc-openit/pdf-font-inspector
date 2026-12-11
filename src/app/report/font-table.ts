@@ -53,6 +53,8 @@ export class FontTable {
   );
 
   protected readonly hasPrefix = computed(() => this.groups().some((g) => g.subsetPrefix));
+  /** PDFs rarely carry a license (only the font's name table can): no column when no font declares one. */
+  protected readonly showLicense = computed(() => this.rows().some((row) => row.license));
 
   protected isExpanded(key: string): boolean {
     return this.expanded().has(key);

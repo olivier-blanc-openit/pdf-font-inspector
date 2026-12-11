@@ -87,7 +87,9 @@ describe('App', () => {
     expect(row.textContent).toContain('Subset');
     expect(row.textContent).toContain('Type 0 · TrueType');
     expect(row.textContent).toContain('Installable');
-    expect(row.textContent).toContain('Not stated in the file');
+    // No font declares a license: no License column at all.
+    expect(page.querySelector('app-font-table .col-license')).toBeNull();
+    expect(row.textContent).not.toContain('Not stated in the file');
     expect(row.textContent).toContain('1–3');
     // Headers and values carry their explanation for screen readers.
     const headerTerm = page.querySelector('app-font-table thead app-term .term')!;
@@ -107,7 +109,7 @@ describe('App', () => {
     expect(details.textContent).toContain('Copyright Example');
     expect(details.textContent).toContain('0 — Installable');
     expect(details.textContent).toContain('10 glyphs (4 drawn, 6 empty slots)');
-    expect(details.textContent).toContain('Not stated in the file.');
+    expect(details.textContent).not.toContain('License');
     // Characters from the ToUnicode map, by Unicode block, with their values.
     expect(visibleText(details)).toContain('7 characters');
     // Read as screen readers do: the hidden separators give "space, A to D".
@@ -128,6 +130,7 @@ describe('App', () => {
   it('shows a declared license and links only http(s) URLs', async () => {
     const program = { ...fakeFont().program!, names: { license: 'SIL Open Font License 1.1', licenseUrl: 'https://openfontlicense.org' } };
     const page = await showReport(fakeReport([fakeFont({ program })]));
+    expect(page.querySelector('app-font-table .col-license')).not.toBeNull();
     expect(page.querySelector('app-font-table tbody .license')?.textContent).toContain('SIL Open Font License 1.1');
     (page.querySelector('app-font-table .toggle') as HTMLButtonElement).click();
     await TestBed.inject(ApplicationRef).whenStable();
