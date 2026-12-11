@@ -150,7 +150,7 @@ a {
   border: 0;
 }
 
-/* Status pills shared by the report components. */
+/* Alert pills of the font table. */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -164,21 +164,7 @@ a {
   background: var(--app-neutral-bg);
   color: var(--app-neutral-fg);
 
-  &[data-tone='ok'],
-  &[data-tone='subset'] {
-    background: var(--app-ok-bg);
-    color: var(--app-ok-fg);
-  }
-  &[data-tone='full'] {
-    background: var(--app-info-bg);
-    color: var(--app-info-fg);
-  }
-  &[data-tone='type3'] {
-    background: var(--app-type3-bg);
-    color: var(--app-type3-fg);
-  }
-  &[data-tone='warning'],
-  &[data-tone='not-embedded'] {
+  &[data-tone='warning'] {
     background: var(--app-warning-bg);
     color: var(--app-warning-fg);
   }

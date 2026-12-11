@@ -56,14 +56,12 @@ export function summarize(groups: readonly FontGroup[], objectCount: number): Re
     objectCount,
     alertCounts,
     verdict: verdictFor(counts, fontCount, groups),
-    extraction: extractionFor(counts),
   };
 }
 
 /**
- * Rendering verdict: does the file look the same everywhere? Extraction is
- * described separately ({@link extractionFor}): "embedded" does not mean
- * "impossible to extract".
+ * Rendering verdict: does the file look the same everywhere? What can be
+ * extracted is shown per storage category in the UI.
  */
 function verdictFor(counts: Record<EmbeddingCategory, number>, fontCount: number, groups: readonly FontGroup[]): Verdict {
   if (fontCount === 0) {
@@ -93,23 +91,6 @@ function verdictFor(counts: Record<EmbeddingCategory, number>, fontCount: number
     };
   }
   return { tone: 'ok', headline: 'All fonts travel with the file', detail: 'It looks the same everywhere.' };
-}
-
-/** What could be extracted from the file, e.g. "1 subset font file, holding only the glyphs used here." */
-export function extractionFor(counts: Record<EmbeddingCategory, number>): string {
-  const sentences: string[] = [];
-  const files: string[] = [];
-  if (counts.full) files.push(`${plural(counts.full, 'complete font file')}`);
-  if (counts.subset) files.push(`${plural(counts.subset, 'subset font file')}, holding only the glyphs used here`);
-  sentences.push(files.length ? `${files.join('; ')}.` : 'No font file.');
-  if (counts.type3) {
-    sentences.push(
-      counts.type3 === 1
-        ? 'The Type 3 font contains no font file, only drawings of its glyphs.'
-        : `The ${counts.type3} Type 3 fonts contain no font file, only drawings of their glyphs.`,
-    );
-  }
-  return sentences.join(' ');
 }
 
 /** Formats 1-based page numbers as compact ranges: [1,2,3,5] → "1–3, 5". */

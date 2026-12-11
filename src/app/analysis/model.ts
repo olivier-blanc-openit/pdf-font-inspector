@@ -4,8 +4,6 @@ import type { FontNames } from './sfnt';
 /** How a font is stored in the PDF. */
 export type EmbeddingCategory = 'subset' | 'full' | 'type3' | 'not-embedded';
 
-export const CATEGORY_ORDER: readonly EmbeddingCategory[] = ['subset', 'full', 'type3', 'not-embedded'];
-
 /** Stream of the FontDescriptor that holds the font program. */
 export type FontFileKey = 'FontFile' | 'FontFile2' | 'FontFile3';
 
@@ -135,8 +133,6 @@ export interface ReportSummary {
   readonly objectCount: number;
   readonly alertCounts: Record<AlertSeverity, number>;
   readonly verdict: Verdict;
-  /** What a reader could extract from the file (font programs), in one or two sentences. */
-  readonly extraction: string;
 }
 
 export interface FontReport {

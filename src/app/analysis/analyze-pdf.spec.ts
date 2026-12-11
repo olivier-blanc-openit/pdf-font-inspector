@@ -216,9 +216,6 @@ describe('analyzePdf', async () => {
   it('summarizes the report', () => {
     expect(report.summary.counts).toEqual({ subset: 2, full: 1, type3: 1, 'not-embedded': 3 });
     expect(report.summary.verdict).toMatchObject({ tone: 'danger', headline: '1 font with a restricted license is embedded' });
-    expect(report.summary.extraction).toBe(
-      '1 complete font file; 2 subset font files, holding only the glyphs used here. The Type 3 font contains no font file, only drawings of its glyphs.',
-    );
   });
 
   it('serializes to JSON (the worker posts it as a structured clone)', () => {
@@ -275,19 +272,13 @@ describe('summary helpers', () => {
     expect(formatPageRanges([])).toBe('');
   });
 
-  it('builds verdicts and extraction sentences for embedded-only documents', () => {
+  it('builds rendering verdicts', () => {
     const font = (name: string, category: FontObject['category']): FontObject =>
       ({ name, baseName: name, subtype: 'Type3', descendantSubtype: null, category, alerts: [], pages: [1] }) as never;
     const type3Only = summarize(groupFonts([font('A', 'type3'), font('A', 'type3')]), 2);
     expect(type3Only.verdict).toMatchObject({ tone: 'ok', headline: 'All fonts travel with the file' });
-    expect(type3Only.extraction).toBe('No font file. The Type 3 font contains no font file, only drawings of its glyphs.');
-    const mixed = summarize(groupFonts([font('A', 'subset'), font('B', 'type3'), font('C', 'type3')]), 3);
-    expect(mixed.extraction).toBe(
-      '1 subset font file, holding only the glyphs used here. The 2 Type 3 fonts contain no font file, only drawings of their glyphs.',
-    );
     const missing = summarize(groupFonts([font('A', 'not-embedded'), font('B', 'full')]), 2);
     expect(missing.verdict).toMatchObject({ tone: 'warning', headline: '1 font is not embedded' });
-    expect(missing.extraction).toBe('1 complete font file.');
   });
 
   it('groups objects sharing a name, type and category', () => {

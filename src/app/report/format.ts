@@ -39,13 +39,6 @@ export const CATEGORY_LABELS: Record<EmbeddingCategory, string> = {
   'not-embedded': 'Not embedded',
 };
 
-export const CATEGORY_PLURAL_LABELS: Record<EmbeddingCategory, string> = {
-  subset: 'Subsets',
-  full: 'Fully embedded',
-  type3: 'Type 3',
-  'not-embedded': 'Not embedded',
-};
-
 const FORMAT_LABELS: Record<ProgramFormat, string> = {
   truetype: 'TrueType',
   'opentype-cff': 'OpenType (CFF outlines)',
@@ -64,17 +57,6 @@ export function pdfTypeLabel(font: Pick<FontObject, 'subtype' | 'descendantSubty
 export function programLabel(program: FontProgram): string {
   const stream = program.streamSubtype ? `${program.stream} /${program.streamSubtype}` : program.stream;
   return `${stream} · ${FORMAT_LABELS[program.format]}`;
-}
-
-export function storageLabel(font: FontObject): string {
-  switch (font.category) {
-    case 'type3':
-      return 'Glyphs drawn as vector procedures, no font program';
-    case 'not-embedded':
-      return 'No font program in the file';
-    default:
-      return font.program ? programLabel(font.program) : '—';
-  }
 }
 
 /** Embedding permissions, or why they are unknown. */
