@@ -29,17 +29,15 @@ const CHOICES: { value: ThemeChoice; label: string; icon: string }[] = [
     </tui-segmented>
   `,
   styles: `
-    button {
-      gap: 0.25rem;
+    /* Room between icon and label, and between the three choices. */
+    :host tui-segmented > button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      padding-inline: 0.875rem;
     }
-    @media (max-width: 30rem) {
-      .label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-      }
+    tui-icon {
+      font-size: 1rem;
     }
   `,
 })
