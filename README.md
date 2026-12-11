@@ -1,6 +1,6 @@
 # pdf-font-inspector
 
-A web tool that lists the fonts of a PDF and shows how each one is stored:
+A desktop web tool (designed for a laptop screen) that lists the fonts of a PDF and shows how each one is stored:
 embedded as a **subset**, **fully embedded**, drawn as **Type 3** outlines, or **not embedded**.
 For embedded TrueType and OpenType programs, it also shows the embedding permissions (`OS/2.fsType`)
 and the copyright, trademark, manufacturer and license notices of the `name` table.
@@ -42,24 +42,27 @@ Drop a PDF on the page, or use **Choose a PDF**. Dropping another file replaces 
 
 ## What the report shows
 
-- **Verdict**, with counters per storage category and alerts. The document metadata comes from the Info dictionary.
-- **One card per font**. Font objects that share a name, PDF type and storage are grouped in one card.
-  Each card shows:
-  - storage: the program stream (`FontFile`, `FontFile2`, `FontFile3` with its `/Subtype`) and its format;
-  - embedding permissions (fsType);
-  - glyph counts, including the glyphs that really have outlines in a subset;
-  - program size;
-  - encoding, ToUnicode, and pages;
-  - the `name` notices.
+- **Header**: the analyzed file (name, pages, PDF version, size) and an "Open another PDF" button, then a one-line privacy and legal notice.
+- **Summary**, above the fold on a laptop screen:
+  - on the left, the number of fonts and its breakdown, which adds up: subsets, Type 3, fully embedded, not embedded;
+  - on the right, the verdict line by line: whether the file looks the same everywhere, then one line per storage category, with what it means (for example, what can be extracted) and its alerts.
+- **Font table**, one row per font. Font objects that share a name, PDF type and storage form one row. The columns are:
+  - Font;
+  - Storage, with the PDF type underneath;
+  - Permissions (fsType);
+  - License (from the font's `name` table, or "Not stated in the file");
+  - Pages;
+  - Alerts.
 
-  The technical details list the sfnt tables, the missing tables, and each PDF object.
+  A row unfolds into a key/value list: copyright, trademark, manufacturer, license and URL, fsType, glyph counts (including the glyphs that really have outlines in a subset), program stream and size, PDF type, encoding, ToUnicode, sfnt tables and PDF objects.
+- **Document**: the Info dictionary as a key/value list.
 - **Alerts**:
   - red: a font whose `fsType` says "restricted license" (2) is embedded;
   - orange:
     - a font is not embedded;
     - a font is subset although `fsType` forbids subsetting (0x0100);
     - text cannot be mapped to Unicode (no ToUnicode map, and no standard encoding or Unicode CMap to fall back on).
-- **How to read this report**: explains subsets, Type 3, fsType and the other terms.
+- **Contextual help**: every column header, storage value, permission and technical term has a tooltip (hover or keyboard focus), also exposed to screen readers. There is no separate "how to read" page.
 
 Pages: a font is attached to page N when page N reaches it through:
 
@@ -94,7 +97,7 @@ On the three reference PDFs, the tool finds exactly the same font objects (same 
 
 | | `pdffonts` | pdf-font-inspector |
 |---|---|---|
-| Granularity | One line per font object | One card per font (name + type + storage); objects listed in the details |
+| Granularity | One line per font object | One row per font (name + type + storage); objects listed in the details |
 | Type 3 | `emb yes`, and `sub yes` if prefixed | A storage category of its own: there is no font program |
 | Type 0 | `CID TrueType`, `CID Type 0C`… | `Type 0 / CIDFontType2`, plus the program stream (`FontFile2`, `FontFile3 /CIDFontType0C`…) |
 | Encoding of Type 3 / Differences | `Custom` | `Custom (Differences)` or `BaseEncoding + Differences` |
