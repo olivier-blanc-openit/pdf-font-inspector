@@ -1,6 +1,6 @@
 <tui-root>
   <header class="masthead">
-    <div class="bar">
+    <div class="bar" [class.bar_dragging]="draggingFile() && state().status !== 'idle'">
       <div class="brand">
         <tui-icon icon="@tui.file-text" class="brand-icon" aria-hidden="true" />
         <span class="brand-name">PDF Font Inspector</span>
@@ -14,7 +14,19 @@
         <span class="file"></span>
       }
       @if (state().status !== 'idle') {
-        <button tuiButton type="button" size="s" appearance="secondary" (click)="picker.click()">Open another PDF</button>
+        @if (draggingFile()) {
+          <div
+            class="drop-target"
+            [class.drop-target_over]="overDropTarget()"
+            (dragenter)="overDropTarget.set(true)"
+            (dragleave)="overDropTarget.set(false)"
+          >
+            <tui-icon icon="@tui.file-up" aria-hidden="true" />
+            Drop the PDF to inspect it
+          </div>
+        } @else {
+          <button tuiButton type="button" size="s" appearance="secondary" (click)="picker.click()">Open another PDF</button>
+        }
       }
       <input
         #picker

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { TuiButton, TuiIcon, TuiLoader, TuiRoot } from '@taiga-ui/core';
 import { AnalysisService, LARGE_FILE_BYTES } from './analysis.service';
 import { DropZone } from './report/drop-zone';
@@ -96,16 +96,35 @@ export class App {
     this.analysis.open(file);
   }
 
+  /** True while a file is dragged over the page: the header button turns into a drop zone. */
+  protected readonly draggingFile = signal(false);
+  /** True while that file is over the header drop zone itself. */
+  protected readonly overDropTarget = signal(false);
+  private dragTimer: ReturnType<typeof setTimeout> | undefined;
+
   protected onWindowDrag(event: DragEvent): void {
-    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    this.draggingFile.set(true);
+    // dragover fires continuously while a file is over the page; when it stops
+    // (the pointer left the window, or the drag was cancelled), end the state.
+    clearTimeout(this.dragTimer);
+    this.dragTimer = setTimeout(() => this.endDrag(), 250);
   }
 
   /** Dropping a file anywhere on the page analyzes it, instead of opening it in the tab. */
   protected onWindowDrop(event: DragEvent): void {
+    this.endDrag();
     if (event.defaultPrevented) return;
     const file = event.dataTransfer?.files?.[0];
     if (!file) return;
     event.preventDefault();
     this.open(file);
+  }
+
+  private endDrag(): void {
+    clearTimeout(this.dragTimer);
+    this.draggingFile.set(false);
+    this.overDropTarget.set(false);
   }
 }
