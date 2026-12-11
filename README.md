@@ -13,7 +13,7 @@ The structural choices are recorded in [docs/adr/](docs/adr/README.md).
 
 ## Use it locally
 
-Requirements: Node.js 22 or later, and npm.
+Requirements: Node.js 22.22.3+, 24.15+ or 26+ (the versions Angular 22 supports; `.nvmrc` selects 26, the current LTS, for nvm and CI), and npm.
 
 ```bash
 npm ci
