@@ -48,7 +48,7 @@ describe('App', () => {
 
   it('renders the verdict, counters and font cards of a report', async () => {
     const page = await showReport();
-    expect(page.querySelector('#verdict-title')?.textContent).toContain('All fonts are embedded as subsets');
+    expect(page.querySelector('#verdict-title')?.textContent).toContain('All fonts travel with the file');
     const card = page.querySelector('app-font-card')!;
     expect(card.querySelector('h3')?.textContent).toContain('Example-Regular');
     expect(card.textContent).toContain('0 — Installable');

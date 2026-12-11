@@ -129,6 +129,8 @@ export interface ReportSummary {
   readonly objectCount: number;
   readonly alertCounts: Record<AlertSeverity, number>;
   readonly verdict: Verdict;
+  /** What a reader could extract from the file (font programs), in one or two sentences. */
+  readonly extraction: string;
 }
 
 export interface FontReport {

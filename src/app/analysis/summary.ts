@@ -1,7 +1,6 @@
 import {
   Alert,
   AlertSeverity,
-  CATEGORY_ORDER,
   EmbeddingCategory,
   FontGroup,
   FontObject,
@@ -43,13 +42,6 @@ export function groupFonts(fonts: readonly FontObject[]): FontGroup[] {
     .sort((a, b) => a.baseName.localeCompare(b.baseName) || a.name.localeCompare(b.name) || a.subtype.localeCompare(b.subtype));
 }
 
-const CATEGORY_WORDS: Record<EmbeddingCategory, [string, string]> = {
-  subset: ['subset', 'subsets'],
-  full: ['fully embedded', 'fully embedded'],
-  type3: ['Type 3', 'Type 3'],
-  'not-embedded': ['not embedded', 'not embedded'],
-};
-
 export function summarize(groups: readonly FontGroup[], objectCount: number): ReportSummary {
   const counts: Record<EmbeddingCategory, number> = { subset: 0, full: 0, type3: 0, 'not-embedded': 0 };
   const alertCounts: Record<AlertSeverity, number> = { danger: 0, warning: 0 };
@@ -58,9 +50,21 @@ export function summarize(groups: readonly FontGroup[], objectCount: number): Re
     for (const alert of group.alerts) alertCounts[alert.severity] += 1;
   }
   const fontCount = groups.length;
-  return { counts, fontCount, objectCount, alertCounts, verdict: verdictFor(counts, fontCount, groups) };
+  return {
+    counts,
+    fontCount,
+    objectCount,
+    alertCounts,
+    verdict: verdictFor(counts, fontCount, groups),
+    extraction: extractionFor(counts),
+  };
 }
 
+/**
+ * Rendering verdict: does the file look the same everywhere? Extraction is
+ * described separately ({@link extractionFor}): "embedded" does not mean
+ * "impossible to extract".
+ */
 function verdictFor(counts: Record<EmbeddingCategory, number>, fontCount: number, groups: readonly FontGroup[]): Verdict {
   if (fontCount === 0) {
     return {
@@ -69,33 +73,40 @@ function verdictFor(counts: Record<EmbeddingCategory, number>, fontCount: number
       detail: 'This PDF contains no font objects. Text may have been converted to outlines, or the document contains only images.',
     };
   }
-  const parts = CATEGORY_ORDER.filter((c) => counts[c] > 0).map((c) => {
-    const [one, many] = CATEGORY_WORDS[c];
-    return `${counts[c]} ${counts[c] === 1 ? one : many}`;
-  });
-  const detail = `${plural(fontCount, 'font')}: ${parts.join(', ')}.`;
   const restricted = groups.filter((g) => g.alerts.some((a) => a.code === 'restricted-embedded')).length;
   if (restricted > 0) {
     return {
       tone: 'danger',
       headline: `${plural(restricted, 'font')} with a restricted license ${restricted === 1 ? 'is' : 'are'} embedded`,
-      detail,
+      detail: 'Their license forbids embedding them in a document (fsType 2, restricted license).',
     };
   }
-  if (counts['not-embedded'] > 0) {
-    const n = counts['not-embedded'];
-    return { tone: 'warning', headline: `${plural(n, 'font')} ${n === 1 ? 'is' : 'are'} not embedded`, detail };
-  }
-  if (counts.full > 0) {
+  const missing = counts['not-embedded'];
+  if (missing > 0) {
     return {
-      tone: 'ok',
-      headline: `All fonts are embedded, ${counts.full === fontCount ? 'all' : counts.full} in full`,
-      detail,
+      tone: 'warning',
+      headline: `${plural(missing, 'font')} ${missing === 1 ? 'is' : 'are'} not embedded`,
+      detail: 'The file may look different on a computer that does not have these fonts.',
     };
   }
-  if (counts.type3 === fontCount) return { tone: 'ok', headline: 'All fonts are Type 3 outlines', detail };
-  if (counts.subset === fontCount) return { tone: 'ok', headline: 'All fonts are embedded as subsets', detail };
-  return { tone: 'ok', headline: 'All fonts are embedded as subsets or Type 3 outlines', detail };
+  return { tone: 'ok', headline: 'All fonts travel with the file', detail: 'It looks the same everywhere.' };
+}
+
+/** What could be extracted from the file, e.g. "1 subset font file, holding only the glyphs used here." */
+export function extractionFor(counts: Record<EmbeddingCategory, number>): string {
+  const sentences: string[] = [];
+  const files: string[] = [];
+  if (counts.full) files.push(`${plural(counts.full, 'complete font file')}`);
+  if (counts.subset) files.push(`${plural(counts.subset, 'subset font file')}, holding only the glyphs used here`);
+  sentences.push(files.length ? `${files.join('; ')}.` : 'No font file.');
+  if (counts.type3) {
+    sentences.push(
+      counts.type3 === 1
+        ? 'The Type 3 font contains no font file, only drawings of its glyphs.'
+        : `The ${counts.type3} Type 3 fonts contain no font file, only drawings of their glyphs.`,
+    );
+  }
+  return sentences.join(' ');
 }
 
 /** Formats 1-based page numbers as compact ranges: [1,2,3,5] → "1–3, 5". */

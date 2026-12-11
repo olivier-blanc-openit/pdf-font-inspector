@@ -82,7 +82,10 @@ describePdf('poster-b.pdf', (load) => {
   it('groups duplicate objects and gives a clean verdict', async () => {
     const report = await load();
     expect(report.summary).toMatchObject({ fontCount: 6, objectCount: 8, counts: { subset: 1, full: 0, type3: 5, 'not-embedded': 0 } });
-    expect(report.summary.verdict.headline).toBe('All fonts are embedded as subsets or Type 3 outlines');
+    expect(report.summary.verdict.headline).toBe('All fonts travel with the file');
+    expect(report.summary.extraction).toBe(
+      '1 subset font file, holding only the glyphs used here. The 5 Type 3 fonts contain no font file, only drawings of their glyphs.',
+    );
     expectNoAlerts(report);
   });
 });
