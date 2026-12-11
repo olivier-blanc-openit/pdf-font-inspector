@@ -114,7 +114,7 @@ Both tools use the same heuristic for subsets: the `ABCDEF+` prefix.
 - **fsType comes from the `OS/2` table only**, or from the optional `/FSType` key of a Type 1 font. Subsets that dropped `OS/2` and bare CFF programs give "unknown" or "not recorded".
   fsType is a technical flag, not the license: the report is not legal advice.
 - **Glyph counts**:
-  - TrueType: `maxp.numGlyphs`, plus the glyphs with outlines (from `loca`);
+  - TrueType: `maxp.numGlyphs`, split into drawn glyphs and empty slots (from `loca`), e.g. "2184 glyphs (2 drawn, 2182 empty slots)" for a subset that keeps the original glyph numbers;
   - CFF: the CharStrings count;
   - Type 1: not counted, because the CharStrings are encrypted;
   - CFF2: only the version is read.

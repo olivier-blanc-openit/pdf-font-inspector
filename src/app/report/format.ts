@@ -92,13 +92,15 @@ export function fsTypeLabel(font: FontObject): string {
   return 'Unknown';
 }
 
+/** "2184 glyphs (2 drawn, 2182 empty slots)": subsets often keep the original glyph numbers. */
 export function glyphLabel(font: FontObject): string {
   if (font.category === 'type3') return `${formatNumber(font.charProcs ?? 0)} glyph procedures`;
   const program = font.program;
   if (!program || program.numGlyphs === null) return '—';
-  const total = `${formatNumber(program.numGlyphs)} ${program.numGlyphs === 1 ? 'glyph' : 'glyphs'}`;
+  const total = `${program.numGlyphs} ${program.numGlyphs === 1 ? 'glyph' : 'glyphs'}`;
   if (program.outlinedGlyphs !== null && program.outlinedGlyphs < program.numGlyphs) {
-    return `${total}, ${formatNumber(program.outlinedGlyphs)} with outlines`;
+    const empty = program.numGlyphs - program.outlinedGlyphs;
+    return `${total} (${program.outlinedGlyphs} drawn, ${empty} empty ${empty === 1 ? 'slot' : 'slots'})`;
   }
   return total;
 }

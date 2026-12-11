@@ -106,7 +106,7 @@ describe('App', () => {
     const details = page.querySelector('app-font-details')!;
     expect(details.textContent).toContain('Copyright Example');
     expect(details.textContent).toContain('0 — Installable');
-    expect(details.textContent).toContain('10 glyphs, 4 with outlines');
+    expect(details.textContent).toContain('10 glyphs (4 drawn, 6 empty slots)');
     expect(details.textContent).toContain('Not stated in the file.');
     // Characters from the ToUnicode map, by Unicode block, with their values.
     expect(visibleText(details)).toContain('7 characters');
