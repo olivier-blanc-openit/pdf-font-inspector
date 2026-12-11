@@ -109,3 +109,54 @@ export function sizeLabel(program: FontProgram | null): string {
   if (program.decodedSize === program.storedSize) return formatBytes(program.decodedSize);
   return `${formatBytes(program.decodedSize)} (${formatBytes(program.storedSize)} compressed)`;
 }
+
+/** Short PDF type for the table: "Type 0 · TrueType", "Type 1", "Type 3". */
+export function pdfTypeShort(font: Pick<FontObject, 'subtype' | 'descendantSubtype'>): string {
+  if (font.subtype === 'Type0') {
+    const flavor = font.descendantSubtype === 'CIDFontType2' ? 'TrueType' : font.descendantSubtype === 'CIDFontType0' ? 'CFF' : '?';
+    return `Type 0 · ${flavor}`;
+  }
+  return font.subtype.replace(/^Type(\d)$/, 'Type $1');
+}
+
+/** One or two words for the Permissions column; the tooltip explains. */
+export function permissionsShort(font: FontObject): string {
+  const program = font.program;
+  if (font.category === 'type3') return 'Not applicable';
+  if (!program) return 'Unknown';
+  const fsType = program.fsType;
+  if (!fsType) return program.format === 'cff' || program.format === 'type1' ? 'Not recorded' : 'Unknown';
+  const usage = { installable: 'Installable', restricted: 'Restricted', 'preview-print': 'Preview & print', editable: 'Editable', invalid: 'Invalid' }[fsType.usage];
+  return fsType.noSubsetting ? `${usage} · no subsetting` : usage;
+}
+
+/** The license as declared by the embedded program, or null when the file does not state one. */
+export function declaredLicense(font: FontObject): string | null {
+  const names = font.program?.names;
+  return names?.license ?? names?.licenseUrl ?? null;
+}
+
+/** Tooltip of the License cell when no license is stated: the clues the file does hold. */
+export function licenseClues(font: FontObject): string {
+  const names = font.program?.names ?? {};
+  const clues: string[] = [];
+  if (names.copyright) clues.push(`copyright: ${names.copyright}`);
+  if (names.manufacturer) clues.push(`manufacturer: ${names.manufacturer}`);
+  if (names.trademark) clues.push(`trademark: ${names.trademark}`);
+  if (names.notice && names.notice !== names.copyright) clues.push(`notice: ${names.notice}`);
+  const base = 'The file does not state a license: the agreement with the foundry prevails.';
+  if (font.category === 'type3') return `${base} A Type 3 font holds nothing but its name.`;
+  if (!font.program) return `${base} The font is not embedded: only its name is known.`;
+  return clues.length ? `${base} Clues in the font: ${clues.map((c) => c.replace(/[.\s]+$/, '')).join('; ')}.` : `${base} The embedded program holds no copyright or manufacturer either.`;
+}
+
+/** An http(s) URL from the font's name table, or null (other schemes are shown as text only). */
+export function safeUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}

@@ -1,9 +1,18 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTaiga } from '@taiga-ui/core';
 import { fakeFont, fakeReport } from '../testing/fake-report';
 import { ANALYSIS_WORKER_FACTORY, AnalysisWorker } from './analysis.service';
 import { App } from './app';
 import type { WorkerRequest } from './workers/analysis-messages';
+
+/** Visible text: without the tooltip explanations kept for screen readers. */
+function visibleText(element: Element | null): string {
+  if (!element) return '';
+  const clone = element.cloneNode(true) as Element;
+  clone.querySelectorAll('.visually-hidden').forEach((hidden) => hidden.remove());
+  return (clone.textContent ?? '').replace(/\s+/g, ' ').replace(/\s+([,:])/g, '$1').trim();
+}
 
 describe('App', () => {
   let worker: AnalysisWorker & { requests: WorkerRequest[] };
@@ -37,38 +46,95 @@ describe('App', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the drop zone and the privacy statement first', async () => {
+  async function render(): Promise<{ fixture: ReturnType<typeof TestBed.createComponent<App>>; page: HTMLElement }> {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toContain('Inspect the fonts of a PDF');
-    expect(page.textContent).toContain('nothing is uploaded');
+    return { fixture, page: fixture.nativeElement as HTMLElement };
+  }
+
+  it('shows the drop zone and the notices first', async () => {
+    const { page } = await render();
+    expect(page.querySelector('h1')?.textContent).toContain('Which fonts does this PDF contain?');
+    expect(page.querySelector('.notice')?.textContent).toContain('Runs entirely in your browser');
+    expect(page.querySelector('.notice')?.textContent).toContain('not legal advice');
     expect(page.querySelector('app-drop-zone button')?.textContent).toContain('Choose a PDF');
+    expect(page.textContent).not.toContain('How to read this report');
   });
 
-  it('renders the verdict, counters and font cards of a report', async () => {
+  it('summarizes the counts in one sentence that adds up', async () => {
+    const report = fakeReport([
+      fakeFont(),
+      fakeFont({ id: '5 0 R', objectNumber: 5, name: 'T3-A', baseName: 'T3-A', subsetPrefix: null, subtype: 'Type3', descendantSubtype: null, category: 'type3', program: null, charProcs: 4 }),
+      fakeFont({ id: '6 0 R', objectNumber: 6, name: 'T3-B', baseName: 'T3-B', subsetPrefix: null, subtype: 'Type3', descendantSubtype: null, category: 'type3', program: null, charProcs: 2 }),
+    ]);
+    const page = await showReport(report);
+    expect(page.querySelector('#summary-title')?.textContent?.trim()).toBe('3 fonts');
+    expect(visibleText(page.querySelector('.breakdown'))).toBe(
+      '1 subset, 2 Type 3, 0 fully embedded, 0 not embedded',
+    );
+    const lines = [...page.querySelectorAll('.verdict .line')].map((l) => visibleText(l.querySelector('.statement')));
+    expect(lines).toEqual([
+      'All fonts travel with the file',
+      '1 subset font file, holding only the glyphs used here',
+      '2 Type 3 fonts: no font file, only drawings of the glyphs',
+    ]);
+  });
+
+  it('renders one table row per font, with explained values', async () => {
     const page = await showReport();
-    expect(page.querySelector('#verdict-title')?.textContent).toContain('All fonts travel with the file');
-    const card = page.querySelector('app-font-card')!;
-    expect(card.querySelector('h3')?.textContent).toContain('Example-Regular');
-    expect(card.textContent).toContain('0 — Installable');
-    expect(card.textContent).toContain('10 glyphs, 4 with outlines');
-    expect(card.textContent).toContain('1–3');
-    expect(card.textContent).toContain('Copyright Example');
+    const row = page.querySelector('app-font-table tbody tr')!;
+    expect(row.querySelector('th')?.textContent).toContain('Example-Regular');
+    expect(row.textContent).toContain('Subset');
+    expect(row.textContent).toContain('Type 0 · TrueType');
+    expect(row.textContent).toContain('Installable');
+    expect(row.textContent).toContain('Not stated in the file');
+    expect(row.textContent).toContain('1–3');
+    // Headers and values carry their explanation for screen readers.
+    const headerTerm = page.querySelector('app-font-table thead app-term .term')!;
+    expect(page.querySelector('#' + headerTerm.getAttribute('aria-describedby'))?.textContent).toContain('One font as the PDF names it');
+    const storageTerm = row.querySelector('.storage .term')!;
+    expect(page.querySelector('#' + storageTerm.getAttribute('aria-describedby'))?.textContent).toContain('Only the glyphs used');
+  });
+
+  it('unfolds a row into the font details', async () => {
+    const page = await showReport();
+    const toggle = page.querySelector('app-font-table .toggle') as HTMLButtonElement;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const details = page.querySelector('app-font-details')!;
+    expect(details.textContent).toContain('Copyright Example');
+    expect(details.textContent).toContain('0 — Installable');
+    expect(details.textContent).toContain('10 glyphs, 4 with outlines');
+    expect(details.textContent).toContain('Not stated in the file.');
+  });
+
+  it('shows a declared license and links only http(s) URLs', async () => {
+    const program = { ...fakeFont().program!, names: { license: 'SIL Open Font License 1.1', licenseUrl: 'https://openfontlicense.org' } };
+    const page = await showReport(fakeReport([fakeFont({ program })]));
+    expect(page.querySelector('app-font-table tbody .license')?.textContent).toContain('SIL Open Font License 1.1');
+    (page.querySelector('app-font-table .toggle') as HTMLButtonElement).click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(page.querySelector('app-font-details a')?.getAttribute('href')).toBe('https://openfontlicense.org/');
+
   });
 
   it('renders values read from the PDF as text, never as HTML', async () => {
     const hostile = '<img src=x onerror="alert(1)">';
     const report = fakeReport([
-      fakeFont({ name: hostile, baseName: hostile, subsetPrefix: null, program: { ...fakeFont().program!, names: { copyright: hostile } } }),
+      fakeFont({ name: hostile, baseName: hostile, subsetPrefix: null, program: { ...fakeFont().program!, names: { copyright: hostile, licenseUrl: 'javascript:alert(1)' } } }),
     ]);
     const page = await showReport({ ...report, document: { ...report.document, title: hostile, fileName: hostile } });
+    (page.querySelector('app-font-table .toggle') as HTMLButtonElement).click();
+    await TestBed.inject(ApplicationRef).whenStable();
     expect(page.querySelector('main img')).toBeNull();
-    expect(page.querySelector('app-font-card h3')?.textContent).toContain(hostile);
-    expect(page.querySelector('.results-title')?.textContent).toContain(hostile);
+    expect(page.querySelector('app-font-details a')).toBeNull();
+    expect(page.querySelector('app-font-table tbody th')?.textContent).toContain(hostile);
+    expect(page.querySelector('.masthead .file')?.textContent).toContain(hostile);
   });
 
-  it('lists alerts on the font card', async () => {
+  it('shows alerts in the table and in the summary', async () => {
     const report = fakeReport([
       fakeFont({
         category: 'not-embedded',
@@ -77,7 +143,9 @@ describe('App', () => {
       }),
     ]);
     const page = await showReport(report);
-    expect(page.querySelector('.alert')?.textContent).toContain('Not embedded.');
-    expect(page.querySelector('#verdict-title')?.textContent).toContain('1 font is not embedded');
+    expect(page.querySelector('app-font-table .pill')?.textContent).toContain('Not embedded');
+    const lines = [...page.querySelectorAll('.verdict .line')].map((l) => visibleText(l));
+    expect(lines[0]).toContain('1 font is not embedded');
+    expect(lines[1]).toContain('1 warning');
   });
 });
