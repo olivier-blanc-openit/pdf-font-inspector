@@ -3,7 +3,7 @@ import { TuiIcon } from '@taiga-ui/core';
 import { FontGroup } from '../analysis/model';
 import { formatPageRanges, pdfTypeLabel, fsTypeLabel, glyphLabel, programLabel, safeUrl, sizeLabel } from './format';
 import { CHARACTERS_HELP, GLOSSARY, sfntTableHelp } from './glossary';
-import { CharacterItem, characterItems, formatCodePointRanges, groupByBlock } from '../analysis/unicode';
+import { CharacterRow, characterRows } from '../analysis/unicode';
 import { Term } from './term';
 
 interface Row {
@@ -14,8 +14,18 @@ interface Row {
   readonly mono?: boolean;
   /** Table tags, each with its own tooltip. */
   readonly tags?: readonly { tag: string; help: string }[];
-  /** Characters grouped by Unicode block. */
-  readonly blocks?: readonly { name: string; count: number; characters: CharacterItem[]; ranges: string }[];
+  /** Characters as table rows; blockSpan > 0 on the first row of each Unicode block. */
+  readonly characterRows?: readonly (CharacterRow & { blockSpan: number })[];
+}
+
+/** Marks the first row of each block with the number of rows it spans. */
+function withBlockSpans(rows: CharacterRow[]): (CharacterRow & { blockSpan: number })[] {
+  return rows.map((row, index) => {
+    if (index > 0 && rows[index - 1].block === row.block) return { ...row, blockSpan: 0 };
+    let span = 1;
+    while (rows[index + span]?.block === row.block) span += 1;
+    return { ...row, blockSpan: span };
+  });
 }
 
 /** Everything known about one font, as a single-column key/value list. */
@@ -46,24 +56,38 @@ interface Row {
                 <app-term [help]="item.help">{{ item.tag }}</app-term>@if (!last) {<span>, </span>}
               }
             </span>
-          } @else if (row.blocks) {
+          } @else if (row.characterRows) {
             {{ row.value }}
-            <span class="blocks">
-              @for (block of row.blocks; track block.name) {
-                <span class="block">
-                  <span class="block-name">{{ block.name }} ({{ block.count }})</span>
-                  <span class="block-chars">
-                    @for (item of block.characters; track $index; let last = $last) {
-                      <span class="item"
-                        ><code class="glyph" [class.glyph_named]="item.named">{{ item.from }}</code
-                        >@if (item.to) {<span class="to">&#32;to&#32;</span><code class="glyph">{{ item.to }}</code>}@if (!last) {<span class="visually-hidden">,&#32;</span>}</span
-                      >
-                    }
-                  </span>
-                  <span class="block-ranges">{{ block.ranges }}</span>
-                </span>
-              }
-            </span>
+            @if (row.characterRows.length) {
+              <table class="chars">
+                <thead>
+                  <tr>
+                    <th scope="col">Unicode block</th>
+                    <th scope="col">Code points</th>
+                    <th scope="col">Characters</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (range of row.characterRows; track range.codePoints) {
+                    <tr [class.block-start]="range.blockSpan > 0">
+                      @if (range.blockSpan > 0) {
+                        <th scope="row" [attr.rowspan]="range.blockSpan">{{ range.block }}</th>
+                      }
+                      <td class="code-points">{{ range.codePoints }}</td>
+                      <td class="glyphs">
+                        @for (char of range.characters; track $index; let last = $last) {
+                          <span class="glyph" [class.glyph_named]="char.named">{{ char.text }}</span>
+                          @if (!last) {<span class="visually-hidden">{{ ' ' }}</span>}
+                        }
+                        @if (range.hidden) {
+                          <span class="more">and {{ range.hidden }} more</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
           } @else if (row.href) {
             <a [href]="row.href" target="_blank" rel="noopener noreferrer">{{ row.value }}</a>
           } @else {
@@ -92,45 +116,44 @@ interface Row {
     .tags {
       white-space: normal;
     }
-    .blocks {
-      display: grid;
-      gap: 0.5rem;
-      margin-block-start: 0.375rem;
+    .chars {
+      margin-block-start: 0.5rem;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
       white-space: normal;
     }
-    .block {
-      display: grid;
-      gap: 0.125rem;
+    .chars th,
+    .chars td {
+      padding: 0.3125rem 0.75rem 0.3125rem 0;
+      text-align: start;
+      vertical-align: top;
+      border-block-start: 1px solid var(--app-border);
     }
-    .block-name {
+    .chars thead th {
+      border-block-start: 0;
       color: var(--tui-text-secondary);
-      font-size: 0.8125rem;
       font-weight: 700;
     }
-    .block-chars {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3125rem 0.5rem;
-      line-height: 1.6;
-    }
-    .item {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 0.25rem;
+    .chars tbody th {
+      color: var(--tui-text-secondary);
+      font-weight: 600;
       white-space: nowrap;
     }
-    /* Characters read as code: monospace, own color and background, so "-", "." or "/" stand out. */
+    .code-points {
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+    /* Characters read as code: monospace, own color, so "-", "." or "/" stand out. */
+    .glyphs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.75rem;
+    }
     .glyph {
-      display: inline-block;
-      min-width: 1.1em;
-      padding: 0 0.3em;
-      border-radius: 0.25rem;
-      background: var(--app-info-bg);
       color: var(--app-info-fg);
       font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
     }
     .glyph_named {
       font-family: var(--tui-typography-family-text);
@@ -138,14 +161,9 @@ interface Row {
       font-style: italic;
       font-weight: 600;
     }
-    .to {
+    .more {
       color: var(--tui-text-secondary);
-      font-size: 0.8125rem;
-    }
-    .block-ranges {
-      color: var(--tui-text-secondary);
-      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-      font-size: 0.75rem;
+      font-style: italic;
     }
     .alert,
     .note {
@@ -212,12 +230,7 @@ export class FontDetails {
           ? 'None listed in the ToUnicode map'
           : `${characters.length} ${characters.length === 1 ? 'character' : 'characters'}${group.objects.some((o) => o.characters?.truncated) ? ' (map cut at its first 70,000 entries)' : ''}`,
       help: CHARACTERS_HELP,
-      blocks: groupByBlock(characters).map((block) => ({
-        name: block.name,
-        count: block.codePoints.length,
-        characters: characterItems(block.codePoints),
-        ranges: formatCodePointRanges(block.codePoints),
-      })),
+      characterRows: withBlockSpans(characterRows(characters)),
     });
     add(!!font.program && { label: 'Program', value: `${programLabel(font.program!)} · ${sizeLabel(font.program)}`, help: GLOSSARY.program });
     add({ label: 'PDF type', value: pdfTypeLabel(group), help: GLOSSARY.pdfType });

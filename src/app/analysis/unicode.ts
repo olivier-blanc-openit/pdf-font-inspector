@@ -110,48 +110,47 @@ export function isPrintable(codePoint: number): boolean {
 
 const NAMED: Record<number, string> = { 0x20: 'space', 0xa0: 'no-break space', 0x09: 'tab', 0xad: 'soft hyphen', 0x200b: 'zero-width space' };
 
-/** "L" for letters, "N" for digits, null otherwise: only letter or digit runs read well as "A–Z" or "0–9". */
-function kind(codePoint: number): 'L' | 'N' | null {
-  const char = String.fromCodePoint(codePoint);
-  return /\p{L}/u.test(char) ? 'L' : /\p{Nd}/u.test(char) ? 'N' : null;
-}
-
-export interface CharacterItem {
+export interface CharacterLabel {
   /** The character itself, or its name / U+XXXX value when it cannot be shown. */
-  readonly from: string;
-  /** Last character of a run of letters or digits ("A" to "J"). */
-  readonly to?: string;
-  /** True when `from` is a name or a U+XXXX value, not the character itself. */
+  readonly text: string;
+  /** True when `text` is a name or a U+XXXX value, not the character itself. */
   readonly named: boolean;
 }
 
-/**
- * Characters as display items: single characters, or runs of 3 or more
- * letters or digits ("A" to "J"). Punctuation is listed one by one.
- */
-export function characterItems(codePoints: readonly number[]): CharacterItem[] {
-  const label = (cp: number) => (isPrintable(cp) ? String.fromCodePoint(cp) : (NAMED[cp] ?? formatCodePoint(cp)));
-  const items: CharacterItem[] = [];
-  for (const [start, end] of compactRanges(codePoints)) {
-    // Split each run of consecutive code points into letters, digits and the rest.
-    let runStart = start;
-    for (let cp = start; cp <= end; cp++) {
-      const runKind = kind(runStart);
-      if (cp < end && runKind !== null && kind(cp + 1) === runKind) continue;
-      if (runKind !== null && cp - runStart >= 2 && isPrintable(runStart) && isPrintable(cp)) {
-        items.push({ from: label(runStart), to: label(cp), named: false });
-      } else {
-        for (let each = runStart; each <= cp; each++) items.push({ from: label(each), named: !isPrintable(each) });
-      }
-      runStart = cp + 1;
-    }
-  }
-  return items;
+export interface CharacterRow {
+  readonly block: string;
+  /** "U+0041" or "U+0041–U+0043". */
+  readonly codePoints: string;
+  readonly count: number;
+  /** The characters of the range, at most {@link MAX_SHOWN_PER_ROW}. */
+  readonly characters: CharacterLabel[];
+  /** Characters of the range not shown (very long ranges, e.g. CJK). */
+  readonly hidden: number;
 }
 
-/** Plain-text form of {@link characterItems}: "space, (, ), 0 to 9, A, B". */
-export function formatCharacters(codePoints: readonly number[]): string {
-  return characterItems(codePoints)
-    .map((item) => (item.to ? `${item.from} to ${item.to}` : item.from))
-    .join(', ');
+export const MAX_SHOWN_PER_ROW = 64;
+
+export function characterLabel(codePoint: number): CharacterLabel {
+  return isPrintable(codePoint)
+    ? { text: String.fromCodePoint(codePoint), named: false }
+    : { text: NAMED[codePoint] ?? formatCodePoint(codePoint), named: true };
+}
+
+/** One row per run of consecutive code points, within each Unicode block, in code point order. */
+export function characterRows(codePoints: readonly number[]): CharacterRow[] {
+  const rows: CharacterRow[] = [];
+  for (const group of groupByBlock(codePoints)) {
+    for (const [start, end] of compactRanges(group.codePoints)) {
+      const count = end - start + 1;
+      const shown = Math.min(count, MAX_SHOWN_PER_ROW);
+      rows.push({
+        block: group.name,
+        codePoints: start === end ? formatCodePoint(start) : `${formatCodePoint(start)}–${formatCodePoint(end)}`,
+        count,
+        characters: Array.from({ length: shown }, (_, i) => characterLabel(start + i)),
+        hidden: count - shown,
+      });
+    }
+  }
+  return rows;
 }
