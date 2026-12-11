@@ -152,6 +152,24 @@ describe('App', () => {
     expect(page.querySelector('.masthead .file')?.textContent).toContain(hostile);
   });
 
+  it('turns the header button into a drop zone while a file is dragged over a report', async () => {
+    const page = await showReport();
+    const fileDrag = (type: string) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'], files: [] } });
+      return event;
+    };
+    expect(page.querySelector('.masthead button')?.textContent).toContain('Open another PDF');
+    window.dispatchEvent(fileDrag('dragover'));
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(page.querySelector('.drop-target')?.textContent).toContain('Drop the PDF to inspect it');
+    expect(page.querySelector('.bar')?.classList).toContain('bar_dragging');
+    window.dispatchEvent(fileDrag('drop'));
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(page.querySelector('.drop-target')).toBeNull();
+    expect(page.querySelector('.masthead button')?.textContent).toContain('Open another PDF');
+  });
+
   it('shows alerts in the table and in the summary', async () => {
     const report = fakeReport([
       fakeFont({
