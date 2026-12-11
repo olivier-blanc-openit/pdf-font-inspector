@@ -16,6 +16,12 @@ The character is an **original** generic film-noir inspector, not any existing c
 
 **Negative prompt** (if the tool has one): photo, realistic face, celebrity, actor likeness, text, watermark, signature, busy background, gradient noise, thin lines, small details.
 
+## Current favicon
+
+`docs/assets/favicon-source.png` was generated with Google Gemini (Nano Banana) from this prompt.
+It is the generator's 1024 px image cropped to its inner rounded square (812 px, offset 106 px), with transparent corners, and resized to 512 px.
+The Apple touch icon uses the same crop without transparent corners, because iOS rounds the corners itself.
+
 ## Using the result
 
 ```bash
