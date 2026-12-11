@@ -1,0 +1,38 @@
+# Weekly dependency updates. Minor and patch updates are grouped and merged
+# automatically once the tests pass (.github/workflows/dependabot-auto-merge.yml).
+# Major updates come as separate pull requests, to review by hand
+# (Angular and Taiga UI majors go through `ng update`).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*']
+        update-types: [minor, patch]
+      taiga-ui:
+        patterns: ['@taiga-ui/*']
+        update-types: [minor, patch]
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
