@@ -23,8 +23,8 @@ npm run preview    # production build (strict CSP) served on http://localhost:80
 npm test           # analyzer tests (Node) + app tests (jsdom)
 ```
 
-The analyzer integration tests use three client PDFs that are **not** in the repository.
-Put them in `test/fixtures/private/` (git-ignored); the tests skip themselves when the files are absent.
+Integration tests on real PDFs read private, git-ignored fixtures (PDFs and their expected results): see [test/fixtures/README.md](test/fixtures/README.md).
+They are skipped when the fixtures are absent, as in CI.
 
 ## Deploy
 

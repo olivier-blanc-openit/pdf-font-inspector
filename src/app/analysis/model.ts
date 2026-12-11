@@ -51,7 +51,7 @@ export interface FontObject {
   /** Stable identifier: "12 0 R" for indirect objects, "inline-N" for direct dictionaries. */
   readonly id: string;
   readonly objectNumber: number | null;
-  /** Full name, subset prefix included, e.g. "EAAAAA+IconsRegular". */
+  /** Full name, subset prefix included, e.g. "EAAAAA+ExampleSans-Regular". */
   readonly name: string;
   /** Name without the subset prefix. */
   readonly baseName: string;

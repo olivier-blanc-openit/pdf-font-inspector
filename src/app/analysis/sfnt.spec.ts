@@ -22,7 +22,7 @@ describe('parseSfnt', () => {
       'OS/2': os2Table(0),
       name: nameTable([
         windowsName(0, COPYRIGHT),
-        windowsName(7, 'Icons is a trademark'),
+        windowsName(7, 'Example Sans is a trademark'),
         windowsName(8, 'Example Foundry'),
         windowsName(13, 'SIL Open Font License 1.1'),
         windowsName(14, 'https://openfontlicense.org'),
@@ -38,7 +38,7 @@ describe('parseSfnt', () => {
     expect(info.fsType).toMatchObject({ raw: 0, usage: 'installable' });
     expect(info.names).toEqual({
       copyright: COPYRIGHT,
-      trademark: 'Icons is a trademark',
+      trademark: 'Example Sans is a trademark',
       manufacturer: 'Example Foundry',
       license: 'SIL Open Font License 1.1',
       licenseUrl: 'https://openfontlicense.org',
