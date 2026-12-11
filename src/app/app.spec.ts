@@ -110,9 +110,12 @@ describe('App', () => {
     expect(details.textContent).toContain('Not stated in the file.');
     // Characters from the ToUnicode map, by Unicode block, with their values.
     expect(visibleText(details)).toContain('7 characters');
-    const blocks = [...details.querySelectorAll('.block')].map((b) => [...b.children].map((part) => visibleText(part)).join(' '));
+    // Read as screen readers do: the hidden separators give "space, A to D".
+    const blocks = [...details.querySelectorAll('.block')].map((b) =>
+      [...b.children].map((part) => (part.textContent ?? '').replace(/\s+/g, ' ').trim()).join(' '),
+    );
     expect(blocks).toEqual([
-      'Basic Latin (5) space A–D U+0020, U+0041–U+0044',
+      'Basic Latin (5) space, A to D U+0020, U+0041–U+0044',
       'Latin-1 Supplement (1) é U+00E9',
       'General Punctuation (1) ’ U+2019',
     ]);

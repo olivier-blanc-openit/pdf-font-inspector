@@ -3,7 +3,7 @@ import { TuiIcon } from '@taiga-ui/core';
 import { FontGroup } from '../analysis/model';
 import { declaredLicense, formatPageRanges, pdfTypeLabel, fsTypeLabel, glyphLabel, programLabel, safeUrl, sizeLabel } from './format';
 import { CHARACTERS_HELP, GLOSSARY, sfntTableHelp } from './glossary';
-import { formatCharacters, formatCodePointRanges, groupByBlock } from '../analysis/unicode';
+import { CharacterItem, characterItems, formatCodePointRanges, groupByBlock } from '../analysis/unicode';
 import { Term } from './term';
 
 interface Row {
@@ -15,7 +15,7 @@ interface Row {
   /** Table tags, each with its own tooltip. */
   readonly tags?: readonly { tag: string; help: string }[];
   /** Characters grouped by Unicode block. */
-  readonly blocks?: readonly { name: string; count: number; characters: string; ranges: string }[];
+  readonly blocks?: readonly { name: string; count: number; characters: CharacterItem[]; ranges: string }[];
 }
 
 /** Everything known about one font, as a single-column key/value list. */
@@ -52,7 +52,14 @@ interface Row {
               @for (block of row.blocks; track block.name) {
                 <span class="block">
                   <span class="block-name">{{ block.name }} ({{ block.count }})</span>
-                  <span class="block-chars">{{ block.characters }}</span>
+                  <span class="block-chars">
+                    @for (item of block.characters; track $index; let last = $last) {
+                      <span class="item"
+                        ><code class="glyph" [class.glyph_named]="item.named">{{ item.from }}</code
+                        >@if (item.to) {<span class="to">&#32;to&#32;</span><code class="glyph">{{ item.to }}</code>}@if (!last) {<span class="visually-hidden">,&#32;</span>}</span
+                      >
+                    }
+                  </span>
                   <span class="block-ranges">{{ block.ranges }}</span>
                 </span>
               }
@@ -101,9 +108,39 @@ interface Row {
       font-weight: 700;
     }
     .block-chars {
-      font-size: 1rem;
-      letter-spacing: 0.02em;
-      word-spacing: 0.25em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3125rem 0.5rem;
+      line-height: 1.6;
+    }
+    .item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.25rem;
+      white-space: nowrap;
+    }
+    /* Characters read as code: monospace, own color and background, so "-", "." or "/" stand out. */
+    .glyph {
+      display: inline-block;
+      min-width: 1.1em;
+      padding: 0 0.3em;
+      border-radius: 0.25rem;
+      background: var(--app-info-bg);
+      color: var(--app-info-fg);
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .glyph_named {
+      font-family: var(--tui-typography-family-text);
+      font-size: 0.8125rem;
+      font-style: italic;
+      font-weight: 600;
+    }
+    .to {
+      color: var(--tui-text-secondary);
+      font-size: 0.8125rem;
     }
     .block-ranges {
       color: var(--tui-text-secondary);
@@ -183,7 +220,7 @@ export class FontDetails {
       blocks: groupByBlock(characters).map((block) => ({
         name: block.name,
         count: block.codePoints.length,
-        characters: formatCharacters(block.codePoints),
+        characters: characterItems(block.codePoints),
         ranges: formatCodePointRanges(block.codePoints),
       })),
     });

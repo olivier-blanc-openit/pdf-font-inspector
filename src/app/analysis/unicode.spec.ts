@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockName, compactRanges, formatCharacters, formatCodePointRanges, groupByBlock } from './unicode';
+import { blockName, characterItems, compactRanges, formatCharacters, formatCodePointRanges, groupByBlock } from './unicode';
 
 describe('unicode helpers', () => {
   it('names blocks', () => {
@@ -28,10 +28,12 @@ describe('unicode helpers', () => {
 
   it('formats characters readably', () => {
     const digitsAndLetters = [0x20, 0x28, 0x29, ...Array.from({ length: 10 }, (_, i) => 0x30 + i), 0x41, 0x42, 0xe7, 0xe001];
-    expect(formatCharacters(digitsAndLetters)).toBe('space ( ) 0–9 A B ç U+E001');
+    expect(formatCharacters(digitsAndLetters)).toBe('space, (, ), 0 to 9, A, B, ç, U+E001');
+    expect(characterItems(digitsAndLetters)).toContainEqual({ from: '0', to: '9', named: false });
+    expect(characterItems(digitsAndLetters)).toContainEqual({ from: 'space', named: true });
   });
 
   it('lists punctuation one by one instead of as a range', () => {
-    expect(formatCharacters([0x27, 0x28, 0x29, 0x2a, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x3a])).toBe("' ( ) * , - . / 0–2 :");
+    expect(formatCharacters([0x27, 0x28, 0x29, 0x2a, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x3a])).toBe("', (, ), *, ,, -, ., /, 0 to 2, :");
   });
 });

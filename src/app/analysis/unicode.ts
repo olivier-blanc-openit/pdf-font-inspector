@@ -116,13 +116,22 @@ function kind(codePoint: number): 'L' | 'N' | null {
   return /\p{L}/u.test(char) ? 'L' : /\p{Nd}/u.test(char) ? 'N' : null;
 }
 
+export interface CharacterItem {
+  /** The character itself, or its name / U+XXXX value when it cannot be shown. */
+  readonly from: string;
+  /** Last character of a run of letters or digits ("A" to "J"). */
+  readonly to?: string;
+  /** True when `from` is a name or a U+XXXX value, not the character itself. */
+  readonly named: boolean;
+}
+
 /**
- * Characters as readable text, runs of 3 or more letters or digits shown as "A–Z": "space ( ) * A–C ç".
- * Non-printable code points are shown by name or as U+XXXX.
+ * Characters as display items: single characters, or runs of 3 or more
+ * letters or digits ("A" to "J"). Punctuation is listed one by one.
  */
-export function formatCharacters(codePoints: readonly number[]): string {
+export function characterItems(codePoints: readonly number[]): CharacterItem[] {
   const label = (cp: number) => (isPrintable(cp) ? String.fromCodePoint(cp) : (NAMED[cp] ?? formatCodePoint(cp)));
-  const parts: string[] = [];
+  const items: CharacterItem[] = [];
   for (const [start, end] of compactRanges(codePoints)) {
     // Split each run of consecutive code points into letters, digits and the rest.
     let runStart = start;
@@ -130,12 +139,19 @@ export function formatCharacters(codePoints: readonly number[]): string {
       const runKind = kind(runStart);
       if (cp < end && runKind !== null && kind(cp + 1) === runKind) continue;
       if (runKind !== null && cp - runStart >= 2 && isPrintable(runStart) && isPrintable(cp)) {
-        parts.push(`${label(runStart)}–${label(cp)}`);
+        items.push({ from: label(runStart), to: label(cp), named: false });
       } else {
-        for (let each = runStart; each <= cp; each++) parts.push(label(each));
+        for (let each = runStart; each <= cp; each++) items.push({ from: label(each), named: !isPrintable(each) });
       }
       runStart = cp + 1;
     }
   }
-  return parts.join(' ');
+  return items;
+}
+
+/** Plain-text form of {@link characterItems}: "space, (, ), 0 to 9, A, B". */
+export function formatCharacters(codePoints: readonly number[]): string {
+  return characterItems(codePoints)
+    .map((item) => (item.to ? `${item.from} to ${item.to}` : item.from))
+    .join(', ');
 }
