@@ -29,7 +29,7 @@
                 "input": "public"
               },
               {
-                "glob": "{circle-alert,circle-check,file-text,file-up,info,monitor,moon,rotate-ccw,shield-check,sun,triangle-alert}.svg",
+                "glob": "{circle-alert,circle-check,file-up,info,monitor,moon,rotate-ccw,shield-check,sun,triangle-alert}.svg",
                 "input": "node_modules/@taiga-ui/icons/src",
                 "output": "assets/taiga-ui/icons"
               }
