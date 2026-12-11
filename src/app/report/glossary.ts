@@ -53,3 +53,62 @@ export const ALERT_LABELS: Record<AlertCode, string> = {
   'subset-forbidden': 'Subset forbidden',
   'no-tounicode': 'No ToUnicode',
 };
+
+/** What each TrueType / OpenType table holds (OpenType specification). */
+export const SFNT_TABLES: Record<string, string> = {
+  'OS/2': 'OS/2 and Windows metrics: weight, width, vertical metrics, Unicode ranges, and the embedding permissions (fsType).',
+  cmap: 'Character-to-glyph map: which glyph draws each character.',
+  'cvt ': 'Control values used by the TrueType hinting instructions.',
+  fpgm: 'Font program: functions used by the TrueType hinting instructions.',
+  prep: 'Control value program: hinting setup run at each size.',
+  gasp: 'Grid-fitting and anti-aliasing preferences per size.',
+  glyf: 'Glyph outlines (TrueType quadratic curves).',
+  loca: 'Index of where each glyph outline starts in the glyf table.',
+  head: 'Font header: version, bounding box, units per em, creation date.',
+  hhea: 'Horizontal header: ascender, descender, line gap.',
+  hmtx: 'Horizontal metrics: the advance width of each glyph.',
+  hdmx: 'Precomputed glyph widths for given pixel sizes.',
+  maxp: 'Maximum profile: number of glyphs and memory needs.',
+  name: 'Names and notices: family, style, copyright, trademark, manufacturer, license.',
+  post: 'PostScript data: glyph names and data used for printing.',
+  kern: 'Kerning: spacing adjustments between pairs of glyphs.',
+  GPOS: 'Glyph positioning (OpenType layout): kerning, mark placement.',
+  GSUB: 'Glyph substitution (OpenType layout): ligatures, alternates, small capitals.',
+  GDEF: 'Glyph definitions used by OpenType layout.',
+  BASE: 'Baselines for mixing scripts.',
+  JSTF: 'Justification data.',
+  MATH: 'Layout data for mathematical formulas.',
+  'CFF ': 'PostScript outlines in Compact Font Format.',
+  CFF2: 'PostScript outlines, version 2 (variable fonts).',
+  VORG: 'Vertical origins of CFF glyphs.',
+  vhea: 'Vertical header, for vertical text.',
+  vmtx: 'Vertical metrics, for vertical text.',
+  fvar: 'Variable font: design axes (weight, width…) and named instances.',
+  gvar: 'Variable font: outline variations.',
+  avar: 'Variable font: axis value mapping.',
+  cvar: 'Variable font: hinting value variations.',
+  HVAR: 'Variable font: horizontal metrics variations.',
+  MVAR: 'Variable font: global metrics variations.',
+  STAT: 'Style attributes: how styles of the family relate.',
+  COLR: 'Color glyphs: layers.',
+  CPAL: 'Color palettes.',
+  'SVG ': 'Color glyphs drawn in SVG.',
+  sbix: 'Color bitmap glyphs (Apple).',
+  CBDT: 'Color bitmap glyph data.',
+  CBLC: 'Color bitmap glyph locations.',
+  EBDT: 'Embedded bitmap glyph data.',
+  EBLC: 'Embedded bitmap glyph locations.',
+  EBSC: 'Embedded bitmap scaling.',
+  DSIG: 'Digital signature of the font file.',
+  LTSH: 'Linear threshold: sizes from which glyphs scale linearly.',
+  VDMX: 'Vertical device metrics for given pixel sizes.',
+  PCLT: 'Data for PCL 5 printers.',
+  meta: 'Metadata, such as the languages the font supports.',
+};
+
+export function sfntTableHelp(tag: string): string {
+  return SFNT_TABLES[tag] ?? SFNT_TABLES[tag.padEnd(4, ' ')] ?? 'A table this tool does not describe.';
+}
+
+export const CHARACTERS_HELP =
+  'Characters the glyphs stand for, read from the ToUnicode map, grouped by Unicode block. For a subset or a Type 3 font, these are the characters actually in the file; for a complete font, often only the characters used in the document.';

@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TuiIcon } from '@taiga-ui/core';
 import { FontGroup } from '../analysis/model';
 import { declaredLicense, formatPageRanges, pdfTypeLabel, fsTypeLabel, glyphLabel, programLabel, safeUrl, sizeLabel } from './format';
-import { GLOSSARY } from './glossary';
+import { CHARACTERS_HELP, GLOSSARY, sfntTableHelp } from './glossary';
+import { formatCharacters, formatCodePointRanges, groupByBlock } from '../analysis/unicode';
 import { Term } from './term';
 
 interface Row {
@@ -11,6 +12,10 @@ interface Row {
   readonly help?: string;
   readonly href?: string | null;
   readonly mono?: boolean;
+  /** Table tags, each with its own tooltip. */
+  readonly tags?: readonly { tag: string; help: string }[];
+  /** Characters grouped by Unicode block. */
+  readonly blocks?: readonly { name: string; count: number; characters: string; ranges: string }[];
 }
 
 /** Everything known about one font, as a single-column key/value list. */
@@ -35,7 +40,24 @@ interface Row {
           }
         </dt>
         <dd [class.mono]="row.mono" class="multiline">
-          @if (row.href) {
+          @if (row.tags) {
+            <span class="tags">
+              @for (item of row.tags; track item.tag; let last = $last) {
+                <app-term [help]="item.help">{{ item.tag }}</app-term>@if (!last) {<span>, </span>}
+              }
+            </span>
+          } @else if (row.blocks) {
+            {{ row.value }}
+            <span class="blocks">
+              @for (block of row.blocks; track block.name) {
+                <span class="block">
+                  <span class="block-name">{{ block.name }} ({{ block.count }})</span>
+                  <span class="block-chars">{{ block.characters }}</span>
+                  <span class="block-ranges">{{ block.ranges }}</span>
+                </span>
+              }
+            </span>
+          } @else if (row.href) {
             <a [href]="row.href" target="_blank" rel="noopener noreferrer">{{ row.value }}</a>
           } @else {
             {{ row.value }}
@@ -59,6 +81,34 @@ interface Row {
     }
     .multiline {
       white-space: pre-line;
+    }
+    .tags {
+      white-space: normal;
+    }
+    .blocks {
+      display: grid;
+      gap: 0.5rem;
+      margin-block-start: 0.375rem;
+      white-space: normal;
+    }
+    .block {
+      display: grid;
+      gap: 0.125rem;
+    }
+    .block-name {
+      color: var(--tui-text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .block-chars {
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      word-spacing: 0.25em;
+    }
+    .block-ranges {
+      color: var(--tui-text-secondary);
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 0.75rem;
     }
     .alert,
     .note {
@@ -120,14 +170,39 @@ export class FontDetails {
       value: group.objects.length > 1 ? group.objects.map((o) => glyphLabel(o)).join(' · ') : glyphLabel(font),
       help: GLOSSARY.glyphs,
     });
+    const characters = [...new Set(group.objects.flatMap((o) => o.characters?.codePoints ?? []))].sort((a, b) => a - b);
+    const hasMap = group.objects.some((o) => o.characters);
+    add({
+      label: 'Characters',
+      value: !hasMap
+        ? 'Unknown: no ToUnicode map'
+        : characters.length === 0
+          ? 'None listed in the ToUnicode map'
+          : `${characters.length} ${characters.length === 1 ? 'character' : 'characters'}${group.objects.some((o) => o.characters?.truncated) ? ' (map cut at its first 70,000 entries)' : ''}`,
+      help: CHARACTERS_HELP,
+      blocks: groupByBlock(characters).map((block) => ({
+        name: block.name,
+        count: block.codePoints.length,
+        characters: formatCharacters(block.codePoints),
+        ranges: formatCodePointRanges(block.codePoints),
+      })),
+    });
     add(!!font.program && { label: 'Program', value: `${programLabel(font.program!)} · ${sizeLabel(font.program)}`, help: GLOSSARY.program });
     add({ label: 'PDF type', value: pdfTypeLabel(group), help: GLOSSARY.pdfType });
     add({ label: 'Encoding', value: font.encoding, help: GLOSSARY.encoding });
     add({ label: 'ToUnicode', value: font.toUnicode ? 'Yes' : 'No', help: GLOSSARY.toUnicode });
     add({ label: 'Pages', value: group.pages.length ? formatPageRanges(group.pages) : 'Not attached to any page' });
     const tables = font.program?.tables;
-    add(!!tables && { label: 'Tables', value: tables!.map((t) => t.trim()).join(', '), help: GLOSSARY.tables, mono: true });
-    add(!!font.program?.missingTables.length && { label: 'Missing tables', value: font.program!.missingTables.join(', '), mono: true });
+    const tagged = (list: string[]) => list.map((tag) => ({ tag: tag.trim(), help: sfntTableHelp(tag) }));
+    add(!!tables && { label: 'Tables', value: tables!.join(', '), help: GLOSSARY.tables, mono: true, tags: tagged(tables!) });
+    add(
+      !!font.program?.missingTables.length && {
+        label: 'Missing tables',
+        value: font.program!.missingTables.join(', '),
+        mono: true,
+        tags: tagged(font.program!.missingTables),
+      },
+    );
     add({
       label: 'PDF objects',
       value: group.objects.map((o) => `${o.id} (${o.pages.length ? `p. ${formatPageRanges(o.pages)}` : 'no page'})`).join(', '),
