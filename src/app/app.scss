@@ -1,53 +1,99 @@
-.page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  max-width: 72rem;
+/* Desktop only (laptop, 1440 × 900): verdict, counts and font table above the fold. */
+
+.masthead {
+  border-block-end: 1px solid var(--app-border);
+}
+
+.bar,
+.notice p,
+.main {
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding-inline: 2rem;
   box-sizing: border-box;
 }
 
-.masthead {
+.bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 1rem 0;
-  border-block-end: 1px solid var(--app-border);
+  gap: 1.25rem;
+  padding-block: 0.625rem;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
+  gap: 0.625rem;
+  flex: none;
 }
 
 .brand-icon {
-  flex: none;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   color: var(--tui-text-action);
 }
 
 .brand-name {
-  margin: 0;
-  font: 600 1.125rem / 1.3 var(--tui-typography-family-display);
+  font: 600 1.0625rem / 1.3 var(--tui-typography-family-display);
 }
 
-.brand-tagline {
+.file {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  min-width: 0;
   margin: 0;
-  color: var(--tui-text-secondary);
-  font-size: 0.875rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 1px solid var(--app-border);
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: var(--tui-text-secondary);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  &:empty {
+    border: 0;
+  }
+}
+
+.notice {
+  background: var(--app-surface-muted);
+  border-block-end: 1px solid var(--app-border);
+
+  p {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-block: 0;
+    padding-block: 0.4375rem;
+    color: var(--tui-text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  strong {
+    color: var(--app-ok-fg);
+  }
+
+  tui-icon {
+    flex: none;
+    align-self: center;
+    font-size: 1rem;
+    color: var(--app-ok-fg);
+  }
 }
 
 .main {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.375rem;
   align-content: start;
-  flex: 1;
-  padding: 1.5rem 0 2rem;
+  padding-block: 1.375rem 3rem;
   min-width: 0;
 }
 
@@ -60,22 +106,10 @@
   }
 
   p {
-    margin: 0 0 0.75rem;
+    margin: 0;
     color: var(--tui-text-secondary);
     font-size: 1rem;
     line-height: 1.6;
-  }
-}
-
-.privacy {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-
-  tui-icon {
-    flex: none;
-    color: var(--app-ok-fg);
-    margin-block-start: 0.125rem;
   }
 }
 
@@ -113,7 +147,7 @@
   }
 }
 
-.file {
+.file-name {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -137,23 +171,6 @@
   gap: 0.5rem;
 }
 
-.results-title {
-  font-size: 1.5rem;
-  overflow-wrap: anywhere;
-
-  &:focus {
-    outline: none;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--tui-border-focus);
-  }
-}
-
-.file-name {
-  color: var(--tui-text-action);
-}
-
 .doc-warning {
   display: flex;
   gap: 0.5rem;
@@ -163,24 +180,4 @@
   background: var(--app-warning-bg);
   color: var(--app-warning-fg);
   font-weight: 600;
-}
-
-.fonts {
-  display: grid;
-  gap: 0.75rem;
-
-  h2 {
-    font-size: 1.125rem;
-  }
-}
-
-.footer {
-  padding: 1rem 0 1.5rem;
-  border-block-start: 1px solid var(--app-border);
-  color: var(--tui-text-secondary);
-  font-size: 0.8125rem;
-
-  p {
-    margin: 0 0 0.25rem;
-  }
 }

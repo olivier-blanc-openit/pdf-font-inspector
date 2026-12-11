@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { TuiButton, TuiIcon, TuiLoader, TuiRoot } from '@taiga-ui/core';
 import { AnalysisService, LARGE_FILE_BYTES } from './analysis.service';
 import { DropZone } from './report/drop-zone';
-import { FontCard } from './report/font-card';
+import { DocumentInfoList } from './report/document-info';
+import { FontTable } from './report/font-table';
 import { formatBytes } from './report/format';
-import { HowToRead } from './report/how-to-read';
 import { ReportSummary } from './report/report-summary';
 import { ThemeSwitch } from './shell/theme-switch';
 
@@ -18,7 +18,7 @@ const ERROR_TITLES: Record<string, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [TuiRoot, TuiButton, TuiIcon, TuiLoader, DropZone, ReportSummary, FontCard, HowToRead, ThemeSwitch],
+  imports: [TuiRoot, TuiButton, TuiIcon, TuiLoader, DropZone, ReportSummary, FontTable, DocumentInfoList, ThemeSwitch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -32,7 +32,6 @@ export class App {
   protected readonly state = this.analysis.state;
   protected readonly largeLimit = formatBytes(LARGE_FILE_BYTES);
   protected readonly formatBytes = formatBytes;
-  private readonly results = viewChild<ElementRef<HTMLElement>>('results');
 
   protected readonly report = computed(() => {
     const state = this.state();
@@ -74,10 +73,23 @@ export class App {
   });
 
   constructor() {
-    // Move focus to the results heading once a report is shown.
+    // Move focus to the summary heading once a report is shown.
     effect(() => {
-      if (this.state().status === 'done') queueMicrotask(() => this.results()?.nativeElement.focus());
+      if (this.state().status === 'done') queueMicrotask(() => document.getElementById('summary-title')?.focus());
     });
+  }
+
+  protected readonly fileFacts = computed(() => {
+    const doc = this.report()?.document;
+    if (!doc) return '';
+    const pages = `${doc.pageCount} ${doc.pageCount === 1 ? 'page' : 'pages'}`;
+    return [pages, doc.pdfVersion ? `PDF ${doc.pdfVersion}` : null, formatBytes(doc.fileSize)].filter(Boolean).join(' · ');
+  });
+
+  protected onPick(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    if (file) this.open(file);
+    input.value = '';
   }
 
   protected open(file: File): void {

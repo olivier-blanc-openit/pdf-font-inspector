@@ -1,0 +1,85 @@
+<div class="heading">
+  <h2 id="fonts-title">Fonts</h2>
+  @if (hasPrefix()) {
+    <p class="prefix-note">
+      <app-term [help]="glossary.prefix"><code>ABCDEF+</code></app-term> before a name marks a subset; it is not part of the font's name.
+    </p>
+  }
+</div>
+
+<div class="table-box">
+  <table aria-labelledby="fonts-title">
+    <thead>
+      <tr>
+        <th scope="col" class="col-font"><app-term [help]="glossary.font">Font</app-term></th>
+        <th scope="col" class="col-storage"><app-term [help]="glossary.storage">Storage</app-term></th>
+        <th scope="col" class="col-permissions"><app-term [help]="glossary.permissions">Permissions</app-term></th>
+        <th scope="col" class="col-license"><app-term [help]="glossary.license">License</app-term></th>
+        <th scope="col" class="col-pages"><app-term [help]="glossary.pages">Pages</app-term></th>
+        <th scope="col" class="col-alerts"><app-term [help]="glossary.alerts">Alerts</app-term></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.group.key) {
+        @let open = isExpanded(row.group.key);
+        <tr class="font-row" [class.font-row_open]="open">
+          <th scope="row">
+            <button
+              type="button"
+              class="toggle"
+              [attr.aria-expanded]="open"
+              [attr.aria-controls]="row.id + '-details'"
+              (click)="toggle(row.group.key)"
+            >
+              <span class="chevron" aria-hidden="true">{{ open ? '▾' : '▸' }}</span>
+              <span class="name">
+                @if (row.group.subsetPrefix) {
+                  <span class="prefix">{{ row.group.subsetPrefix }}+</span>
+                }{{ row.group.baseName }}
+              </span>
+            </button>
+            @if (row.group.objects.length > 1) {
+              <span class="objects">· {{ row.group.objects.length }} PDF objects</span>
+            }
+          </th>
+          <td>
+            <span class="storage" [attr.data-category]="row.group.category">
+              <span class="dot" aria-hidden="true"></span>
+              <app-term [help]="row.categoryHelp">{{ row.categoryLabel }}</app-term>
+            </span>
+            @if (row.group.category !== 'type3') {
+              <span class="pdf-type"><app-term [help]="glossary.pdfType">{{ row.pdfType }}</app-term></span>
+            }
+          </td>
+          <td [class.muted]="!row.group.objects[0].program?.fsType">
+            <app-term [help]="row.permissionsHelp">{{ row.permissions }}</app-term>
+          </td>
+          <td class="license" [class.muted]="!row.license">
+            <app-term [help]="row.licenseHelp">{{ row.license ?? 'Not stated in the file' }}</app-term>
+          </td>
+          <td>{{ row.pages }}</td>
+          <td>
+            @if (row.group.alerts.length) {
+              <span class="alerts">
+                @for (alert of row.group.alerts; track alert.code) {
+                  <span class="pill" [attr.data-tone]="alert.severity">
+                    <app-term [help]="alert.message">{{ alertLabels[alert.code] }}</app-term>
+                  </span>
+                }
+              </span>
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </tr>
+        @if (open) {
+          <tr class="details-row" [id]="row.id + '-details'">
+            <td colspan="6">
+              <app-font-details [group]="row.group" />
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
