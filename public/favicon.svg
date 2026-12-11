@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>PDF Font Inspector</title>
-  <!-- Original drawing: the head of a police inspector, hat and trench coat collar. OpenIT palette. -->
+  <!-- Original drawing: a mysterious police inspector in profile, face in the shadow of the hat,
+       trench coat collar turned up to the nose. OpenIT palette. -->
   <rect width="64" height="64" rx="14" fill="#27325C"/>
-  <!-- Trench coat collar and shoulders -->
-  <path d="M6 64 Q8 50 20 47 L32 52 L44 47 Q56 50 58 64 Z" fill="#8FB8D4"/>
-  <path d="M20 47 L32 60 L44 47 L39 45.5 L32 53 L25 45.5 Z" fill="#3A7CA5"/>
-  <!-- Face -->
-  <ellipse cx="32" cy="35" rx="11" ry="12" fill="#F2D3B3"/>
-  <circle cx="27.8" cy="35" r="1.6" fill="#27325C"/>
-  <circle cx="36.2" cy="35" r="1.6" fill="#27325C"/>
-  <path d="M28.5 41.5 Q32 43.5 35.5 41.5" fill="none" stroke="#27325C" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Hat: crown with a pinched top, band and wide brim -->
-  <path d="M19.5 25 Q19.5 11 32 11 Q44.5 11 44.5 25 Z" fill="#F5FAFB"/>
-  <path d="M26 12.2 Q32 16 38 12.2" fill="none" stroke="#C5DCE8" stroke-width="1.6" stroke-linecap="round"/>
-  <rect x="19.6" y="20.5" width="24.8" height="4.2" fill="#3A7CA5"/>
-  <rect x="10" y="24" width="44" height="4.2" rx="2.1" fill="#F5FAFB"/>
+  <!-- Shoulders of the trench coat -->
+  <path d="M6 64 Q8 51 20 47 L44 47 Q55 51 58 64 Z" fill="#8FB8D4"/>
+  <!-- Face in profile, looking right -->
+  <path d="M24 25 Q25 19 32 19 L39 20 Q41.5 23.5 41.5 27 L45.5 31 L42 32.8 Q42.6 34.6 41.4 35.6 Q42 37.8 40.2 39.6 Q36.5 42.5 31 41.5 L25.5 38 Z" fill="#D9B896"/>
+  <!-- Shadow of the brim over the eyes, with a glint -->
+  <path d="M23 22 L46 22 L44.6 30.4 L41.5 28.6 L24 31 Z" fill="#27325C" fill-opacity="0.72"/>
+  <circle cx="37.8" cy="26.2" r="1.1" fill="#F5FAFB"/>
+  <!-- Turned-up collar: back piece hiding the neck, front piece up to the nose -->
+  <path d="M15 50 L17.5 30 Q22 27 27 30.5 L31 47 Z" fill="#8FB8D4"/>
+  <path d="M17.5 30 Q22 27 27 30.5 L29.5 40 L20 36.5 Z" fill="#3A7CA5"/>
+  <path d="M30 47.5 L45.8 32.2 L49.5 46 L39 51.5 Z" fill="#8FB8D4"/>
+  <path d="M30 47.5 L45.8 32.2 L46.7 35 L33.6 48.2 Z" fill="#3A7CA5"/>
+  <!-- Hat: crown with band, brim pulled down over the eyes -->
+  <path d="M23.5 21 Q23 9.5 33 9.5 Q41.5 9.5 42.2 18 L42.4 21 Z" fill="#C5DCE8"/>
+  <path d="M23.4 17 L42.3 17 L42.4 21 L23.5 21 Z" fill="#3A7CA5"/>
+  <path d="M15.5 21.8 Q30 18.6 49.5 21.4 Q51.6 23.4 49.2 24.4 Q31 22.6 17 24.6 Q14.8 23.8 15.5 21.8 Z" fill="#C5DCE8"/>
 </svg>
