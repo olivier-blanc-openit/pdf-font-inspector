@@ -50,7 +50,7 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
       }
     </div>
 
-    <section class="verdict" aria-labelledby="verdict-title">
+    <section class="verdict" [attr.data-tone]="summary.verdict.tone" aria-labelledby="verdict-title">
       <h2 id="verdict-title" class="visually-hidden">Verdict</h2>
       <ul>
         <li class="line" [attr.data-tone]="summary.verdict.tone">
@@ -113,11 +113,28 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
       color: var(--tui-text-secondary);
       font-size: 0.875rem;
     }
+    /* The whole box takes the verdict's color: green when everything is fine. */
     .verdict {
+      --line: var(--app-border);
       padding: 0.75rem 1rem;
       border: 1px solid var(--app-border);
       border-radius: 0.75rem;
       background: var(--app-surface);
+    }
+    .verdict[data-tone='ok'] {
+      --line: color-mix(in srgb, var(--app-ok-fg) 22%, transparent);
+      border-color: var(--line);
+      background: var(--app-ok-bg);
+    }
+    .verdict[data-tone='warning'] {
+      --line: color-mix(in srgb, var(--app-warning-fg) 25%, transparent);
+      border-color: var(--line);
+      background: var(--app-warning-bg);
+    }
+    .verdict[data-tone='danger'] {
+      --line: color-mix(in srgb, var(--app-danger-fg) 25%, transparent);
+      border-color: var(--line);
+      background: var(--app-danger-bg);
     }
     ul {
       display: grid;
@@ -136,7 +153,7 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
       line-height: 1.45;
     }
     .line + .line {
-      border-block-start: 1px solid var(--app-border);
+      border-block-start: 1px solid var(--line);
     }
     .line:first-child .statement {
       font-weight: 800;
