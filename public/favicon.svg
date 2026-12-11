@@ -1,8 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>PDF Font Inspector</title>
-  <!-- Original icon: a magnifying glass inspecting a letter. OpenIT palette. -->
+  <!-- Original drawing: a police inspector in a trench coat and hat, holding a magnifying glass. OpenIT palette. -->
   <rect width="64" height="64" rx="14" fill="#27325C"/>
-  <line x1="38.5" y1="38.5" x2="53" y2="53" stroke="#8FB8D4" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="27" cy="27" r="16" fill="#F5FAFB" stroke="#8FB8D4" stroke-width="5"/>
-  <path d="M19.5 36 L27 17.5 L34.5 36 M22.6 29.2 H31.4" fill="none" stroke="#27325C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Trench coat -->
+  <path d="M12 62 L14.5 36 Q16 30 22 28.5 L27 27.5 L32 27.5 L37 28.5 Q43 30 44.5 36 L47 62 Z" fill="#8FB8D4"/>
+  <!-- Lapels and collar -->
+  <path d="M22 28.5 L29.5 41 L37 28.5 L33.5 28 L29.5 35 L25.5 28 Z" fill="#3A7CA5"/>
+  <path d="M29.5 41 L29.5 62" stroke="#3A7CA5" stroke-width="1.6"/>
+  <!-- Belt -->
+  <rect x="13.2" y="45" width="32.6" height="3.2" fill="#3A7CA5"/>
+  <rect x="27" y="44.4" width="5" height="4.4" rx="0.8" fill="none" stroke="#F5FAFB" stroke-width="1.2"/>
+  <!-- Head -->
+  <circle cx="29.5" cy="21" r="7" fill="#F2D3B3"/>
+  <!-- Hat: crown, band and brim -->
+  <path d="M21.5 15.5 Q22 7 29.5 7 Q37 7 37.5 15.5 Z" fill="#F5FAFB"/>
+  <rect x="21.6" y="13" width="15.8" height="2.6" fill="#3A7CA5"/>
+  <rect x="17" y="15.3" width="25" height="3" rx="1.5" fill="#F5FAFB"/>
+  <!-- Arm holding a magnifying glass -->
+  <path d="M43 37 Q47 41 46 45" fill="none" stroke="#8FB8D4" stroke-width="5" stroke-linecap="round"/>
+  <line x1="46.5" y1="43" x2="49.5" y2="36" stroke="#F5FAFB" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="52" cy="29" r="7.5" fill="#27325C" stroke="#F5FAFB" stroke-width="3"/>
+  <circle cx="50" cy="27" r="2" fill="#5DA1C7"/>
 </svg>
