@@ -111,6 +111,16 @@ describePdf('poster-c.pdf', (load) => {
     expect(font.program!.tables).toContain('hdmx');
   });
 
+  it('lists the characters of each font from its ToUnicode map', async () => {
+    const report = await load();
+    const condensed = report.fonts.find((f) => f.objectNumber === 4)!;
+    const codePoints = condensed.characters!.codePoints;
+    // From the bfchar section of the map: space, ’, H, L, N, P, ', ç, à, ô, û.
+    for (const cp of [0x20, 0x2019, 0x48, 0x4c, 0x4e, 0x50, 0x27, 0xe7, 0xe0, 0xf4, 0xfb]) expect(codePoints).toContain(cp);
+    expect(condensed.characters!.truncated).toBe(false);
+    expect(report.fonts.every((f) => f.characters && f.characters.codePoints.length > 0)).toBe(true);
+  });
+
   it('has no alerts', async () => {
     const report = await load();
     expect(report.document.pageCount).toBe(1);

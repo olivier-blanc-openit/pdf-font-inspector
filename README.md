@@ -54,7 +54,7 @@ Drop a PDF on the page, or use **Choose a PDF**. Dropping another file replaces 
   - Pages;
   - Alerts.
 
-  A row unfolds into a key/value list: copyright, trademark, manufacturer, license and URL, fsType, glyph counts (including the glyphs that really have outlines in a subset), program stream and size, PDF type, encoding, ToUnicode, sfnt tables and PDF objects.
+  A row unfolds into a key/value list: copyright, trademark, manufacturer, license and URL, fsType, glyph counts (including the glyphs that really have outlines in a subset), the **characters included** (from the ToUnicode map, grouped by Unicode block, with their U+XXXX values), program stream and size, PDF type, encoding, ToUnicode, sfnt tables (each one explained in a tooltip) and PDF objects.
 - **Document**: the Info dictionary as a key/value list.
 - **Alerts**:
   - red: a font whose `fsType` says "restricted license" (2) is embedded;
@@ -118,7 +118,8 @@ Both tools use the same heuristic for subsets: the `ABCDEF+` prefix.
   - CFF: the CharStrings count;
   - Type 1: not counted, because the CharStrings are encrypted;
   - CFF2: only the version is read.
-- **Metadata**: the Info dictionary only, not XMP.
+- **Characters** come from the font's ToUnicode map. For a subset or a Type 3 font, they are the characters in the file. For a complete font, the map often lists only the characters used in the document; the font's own coverage (its `cmap` table) is not read. Without a ToUnicode map, the characters are reported as unknown.
+- **Metadata**: the Info dictionary only, not XMP. A PDF names the software that made it (Creator, Producer), never the computer or a license.
 - **Damaged files**: the parser reads objects sequentially and recovers from a broken cross-reference table.
   A truncated file that lost its catalog is still inventoried, but without pages. A file with no readable object is reported as unreadable.
 - **Memory**: the whole file is loaded in the tab. Above 100 MB, the tool asks for confirmation first.

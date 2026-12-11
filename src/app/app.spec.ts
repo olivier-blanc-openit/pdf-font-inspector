@@ -108,6 +108,18 @@ describe('App', () => {
     expect(details.textContent).toContain('0 — Installable');
     expect(details.textContent).toContain('10 glyphs, 4 with outlines');
     expect(details.textContent).toContain('Not stated in the file.');
+    // Characters from the ToUnicode map, by Unicode block, with their values.
+    expect(visibleText(details)).toContain('7 characters');
+    const blocks = [...details.querySelectorAll('.block')].map((b) => [...b.children].map((part) => visibleText(part)).join(' '));
+    expect(blocks).toEqual([
+      'Basic Latin (5) space A–D U+0020, U+0041–U+0044',
+      'Latin-1 Supplement (1) é U+00E9',
+      'General Punctuation (1) ’ U+2019',
+    ]);
+    // Each sfnt table name explains itself.
+    const tableTerms = [...details.querySelectorAll('.tags .term')];
+    expect(tableTerms.map((t) => t.textContent?.trim())).toEqual(['OS/2', 'cvt', 'glyf', 'name', 'cmap', 'post']);
+    expect(page.querySelector('#' + tableTerms[0].getAttribute('aria-describedby'))?.textContent).toContain('embedding permissions');
   });
 
   it('shows a declared license and links only http(s) URLs', async () => {

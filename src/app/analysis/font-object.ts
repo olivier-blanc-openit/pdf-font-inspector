@@ -1,5 +1,5 @@
 import { decodePDFRawStream, PDFArray, PDFContext, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFStream } from '@cantoo/pdf-lib';
-import { errorMessage } from './binary';
+import { errorMessage, latin1 } from './binary';
 import { isCff, parseCff } from './cff';
 import {
   Alert,
@@ -13,6 +13,7 @@ import {
 import { dictOf, dictValue, nameOf, resolve } from './pdf-walk';
 import { isSfnt, parseSfnt } from './sfnt';
 import { cleanText } from './text';
+import { parseToUnicode } from './tounicode';
 import { isType1, parseType1 } from './type1';
 
 /** Six uppercase letters and "+" (ISO 32000-1 §9.6.4). */
@@ -99,6 +100,17 @@ export function describeFont(context: PDFContext, input: FontObjectInput): FontO
 
   const encoding = describeEncoding(context, dict, subtype);
   const toUnicode = dictValue(context, dict, 'ToUnicode') instanceof PDFStream || nameOf(context, dict, 'ToUnicode') === 'Identity-H';
+  let characters: FontObject['characters'] = null;
+  const toUnicodeStream = dictValue(context, dict, 'ToUnicode');
+  if (toUnicodeStream instanceof PDFStream) {
+    try {
+      const bytes =
+        toUnicodeStream instanceof PDFRawStream ? decodePDFRawStream(toUnicodeStream).decode() : toUnicodeStream.getContents();
+      characters = parseToUnicode(latin1(bytes));
+    } catch (error) {
+      warnings.push(`The ToUnicode map could not be read: ${errorMessage(error)}.`);
+    }
+  }
   const standard14 = subtype !== 'Type3' && subtype !== 'Type0' && STANDARD_14.has(baseName);
 
   const font = {
@@ -116,6 +128,7 @@ export function describeFont(context: PDFContext, input: FontObjectInput): FontO
     glyphCount: program?.numGlyphs ?? charProcs,
     encoding,
     toUnicode,
+    characters,
     standard14,
     pages: input.pages,
     warnings,
