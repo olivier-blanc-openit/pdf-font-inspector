@@ -18,7 +18,7 @@ export const GLOSSARY = {
   prefix:
     'Six capital letters and "+" before a name mark a subset (ISO 32000-1, §9.6.4). They only tell subsets apart; they are not part of the font name.',
   glyphs:
-    'Glyph slots in the embedded program. Subsets often keep every slot of the original font but empty the unused ones: only glyphs with outlines are really in the file.',
+    'Glyph slots in the embedded program. To keep the original glyph numbers, a subset often keeps every slot up to the last glyph it needs and leaves the unused ones empty: only the drawn glyphs are really in the file (glyph 0, .notdef, is always drawn).',
   program: 'The embedded font file: FontFile (Type 1), FontFile2 (TrueType) or FontFile3 (CFF or OpenType), with its size.',
   encoding: 'How the codes in the PDF map to glyphs. Identity-H uses glyph numbers directly.',
   toUnicode: 'A map from glyphs to characters. Without it, text may not be copied, searched or read aloud correctly.',

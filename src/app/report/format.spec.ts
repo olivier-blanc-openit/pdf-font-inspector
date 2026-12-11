@@ -35,7 +35,10 @@ describe('format', () => {
   });
 
   it('labels glyphs and sizes', () => {
-    expect(glyphLabel(fakeFont())).toBe('10 glyphs, 4 with outlines');
+    expect(glyphLabel(fakeFont())).toBe('10 glyphs (4 drawn, 6 empty slots)');
+    const subset = { ...fakeFont().program!, numGlyphs: 2184, outlinedGlyphs: 2 };
+    expect(glyphLabel(fakeFont({ program: subset }))).toBe('2184 glyphs (2 drawn, 2182 empty slots)');
+    expect(glyphLabel(fakeFont({ program: { ...subset, numGlyphs: 3 } }))).toBe('3 glyphs (2 drawn, 1 empty slot)');
     expect(glyphLabel(fakeFont({ category: 'type3', program: null, charProcs: 39 }))).toBe('39 glyph procedures');
     expect(sizeLabel(fakeFont().program)).toBe('2.0 KB (1.0 KB compressed)');
     expect(sizeLabel(null)).toBe('—');
