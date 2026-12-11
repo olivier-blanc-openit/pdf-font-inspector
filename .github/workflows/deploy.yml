@@ -1,21 +1,27 @@
-# Tests, builds and publishes the site to GitHub Pages.
+# Tests and builds every pull request; tests, builds and publishes main to GitHub Pages.
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  # Dependabot pull requests merged automatically do not trigger a push run
+  # (GitHub does not start workflows from GITHUB_TOKEN events): publish weekly too.
+  schedule:
+    - cron: '0 6 * * 2'
   workflow_dispatch:
 
 # Default for every job: read the repository, nothing else.
 permissions:
   contents: read
 
-# One deployment at a time. A run queued behind another replaces the older
-# queued one, but a deployment already in progress is never cancelled.
+# One deployment at a time: a deployment in progress is never cancelled.
+# Pull requests run in their own group, where a new push cancels the previous run.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -40,14 +46,18 @@ jobs:
 
       # Ship the third-party notices with the site. The Angular builder writes
       # them next to browser/, which is the folder that gets published.
-      - run: cp dist/pdf-font-inspector/3rdpartylicenses.txt dist/pdf-font-inspector/browser/
+      - if: github.event_name != 'pull_request'
+        run: cp dist/pdf-font-inspector/3rdpartylicenses.txt dist/pdf-font-inspector/browser/
 
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pdf-font-inspector/browser
 
   deploy:
     needs: build
+    # Pull requests are only tested and built, never published.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Only this job can publish: npm ci, the tests and the build (third-party
