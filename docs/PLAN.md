@@ -5,7 +5,7 @@ Where a decision changes the brief, the change is marked **(changed)**.
 
 ## 1. Goal
 
-A static web tool, published on GitHub Pages later, that runs **entirely in the browser**.
+A static web tool, published on GitHub Pages, that runs **entirely in the browser**.
 You drop one PDF and get an inventory of its fonts and of the way each one is stored in the document.
 It works like a font-inspection tool for a single file (in the spirit of Wakamai Fondue, but with no shared name, code or visual identity),
 with a sober, dense, "corporate" look that a communications manager and a developer can both read.
@@ -32,7 +32,7 @@ Its purpose is an **inventory with alerts**: neutral facts for each font, plus v
 | Privacy guarantee | A strict CSP `<meta>` in the production `index.html`: `default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'`, plus the minimum needed for scripts, styles, fonts and workers. Critical-CSS inlining is turned off so that no inline script is needed. | Even a bug or a compromised dependency cannot send the PDF anywhere. GitHub Pages cannot set headers, hence a meta tag. |
 | License | **MIT**. | Permissive, same license as the PDF library. |
 | Repository layout | A single Angular app at the repository root. The analyzer lives in `src/app/analysis/` (framework-free), the UI in `src/app/report/` and `src/app/shell/`. `reference/` stays as it is. | Simplest layout. |
-| Deployment | **Postponed (changed)**: no workflow for now. The build uses `--base-href ./` so that it works under a sub-path. | The owner's decision. |
+| Deployment | **GitHub Pages, deployed by GitHub Actions** (first postponed, now done): `.github/workflows/deploy.yml` runs `npm ci`, `npm test` and the production build on every push to `main`, then publishes with the official Pages actions. The build uses `--base-href ./` so that it works under a sub-path. Creating the repository and enabling Pages stay manual (see the README). | No server and no secret to manage; a failing test blocks the deployment. |
 
 ## 3. What the report shows
 
@@ -199,4 +199,4 @@ test/fixtures/private/       # client PDFs, git-ignored
 
 ## 10. Out of scope (for now)
 
-GitHub Pages deployment workflow, decryption, glyph preview, multiple files, report exports, translations, XMP metadata, font licensing advice beyond reporting `fsType` and `name`.
+Decryption, glyph preview, multiple files, report exports, translations, XMP metadata, font licensing advice beyond reporting `fsType` and `name`.
