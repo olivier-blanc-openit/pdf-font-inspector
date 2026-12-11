@@ -55,18 +55,19 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
       <ul>
         <li class="line" [attr.data-tone]="summary.verdict.tone">
           <tui-icon [icon]="icon()" aria-hidden="true" />
-          <span class="statement">{{ summary.verdict.headline }}</span>
-          <span class="arrow" aria-hidden="true">→</span>
-          <span class="consequence">{{ summary.verdict.detail }}</span>
+          <span class="sentence"
+            ><strong class="statement">{{ summary.verdict.headline }}</strong>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="consequence">{{ summary.verdict.detail }}</span></span
+          >
         </li>
         @for (line of lines(); track line.category) {
           <li class="line" [attr.data-tone]="line.tone">
-            <span class="dot" [attr.data-category]="line.category" aria-hidden="true"></span>
+            <tui-icon [icon]="line.tone === 'ok' ? '@tui.circle-check' : '@tui.triangle-alert'" aria-hidden="true" />
             <span class="statement">
               <strong>{{ line.count }}</strong>&nbsp;<app-term [help]="line.help">{{ line.label }}</app-term>{{ line.text }}
             </span>
-            <span class="arrow" aria-hidden="true">→</span>
-            <span class="consequence status">{{ line.status }}</span>
+            <span class="status"><span class="arrow" aria-hidden="true">→</span> {{ line.status }}</span>
           </li>
         }
       </ul>
@@ -145,7 +146,7 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
     }
     .line {
       display: grid;
-      grid-template-columns: 1.25rem minmax(0, 1fr) auto minmax(0, max-content);
+      grid-template-columns: 1.25rem minmax(0, 1fr) max-content;
       align-items: baseline;
       gap: 0.5rem;
       padding: 0.375rem 0;
@@ -154,6 +155,12 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
     }
     .line + .line {
       border-block-start: 1px solid var(--line);
+    }
+    .sentence {
+      grid-column: 2 / -1;
+    }
+    .sentence .arrow {
+      margin-inline: 0.375rem;
     }
     .line:first-child .statement {
       font-weight: 800;
@@ -176,18 +183,6 @@ const WORDS: Record<EmbeddingCategory, [string, string]> = {
       font-size: 1.125rem;
       align-self: center;
     }
-    .dot {
-      justify-self: center;
-      align-self: center;
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 50%;
-      background: var(--app-neutral-fg);
-    }
-    .dot[data-category='subset'] { background: var(--app-ok-fg); }
-    .dot[data-category='full'] { background: var(--app-info-fg); }
-    .dot[data-category='type3'] { background: var(--app-type3-fg); }
-    .dot[data-category='not-embedded'] { background: var(--app-warning-fg); }
     .arrow,
     .consequence {
       color: var(--tui-text-secondary);
