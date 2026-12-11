@@ -71,6 +71,18 @@
   }
 }
 
+.source {
+  flex: none;
+  color: var(--tui-text-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--tui-text-action);
+    text-decoration: underline;
+  }
+}
+
 /* The header button becomes a drop zone while a file is dragged over the page. */
 .drop-target {
   display: flex;

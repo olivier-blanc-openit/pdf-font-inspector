@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 
 /** Drag-and-drop area with a keyboard-accessible file picker. Accepts one PDF. */
@@ -10,7 +10,6 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
     <div
       class="zone"
       [class.zone_active]="dragging()"
-      [class.zone_compact]="compact()"
       (dragenter)="onDragOver($event)"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
@@ -18,12 +17,10 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
     >
       <tui-icon icon="@tui.file-up" class="icon" aria-hidden="true" />
       <div class="text">
-        <p class="title">{{ compact() ? 'Inspect another PDF' : 'Drop a PDF here' }}</p>
-        @if (!compact()) {
-          <p class="hint">or choose a file. It stays on your computer: nothing is uploaded.</p>
-        }
+        <p class="title">Drop a PDF here</p>
+        <p class="hint">or choose a file. It stays on your computer: nothing is uploaded.</p>
       </div>
-      <button tuiButton type="button" [size]="compact() ? 's' : 'm'" (click)="picker.click()">
+      <button tuiButton type="button" size="m" (click)="picker.click()">
         Choose a PDF
       </button>
       <input
@@ -51,12 +48,6 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
       text-align: center;
       transition: border-color var(--tui-duration), background var(--tui-duration);
     }
-    .zone_compact {
-      justify-content: space-between;
-      padding: 0.75rem 1rem;
-      text-align: start;
-      border-width: 1px;
-    }
     .zone_active {
       border-color: var(--tui-border-focus);
       background: var(--tui-background-neutral-1);
@@ -65,23 +56,13 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
       font-size: 2rem;
       color: var(--tui-text-action);
     }
-    .zone_compact .icon {
-      font-size: 1.25rem;
-    }
     .text {
-      flex: 1 1 14rem;
-      min-width: 0;
-    }
-    .zone:not(.zone_compact) .text {
       flex-basis: 100%;
+      min-width: 0;
     }
     .title {
       margin: 0;
       font: var(--tui-typography-ui-l);
-      font-weight: 700;
-    }
-    .zone_compact .title {
-      font: var(--tui-typography-ui-m);
       font-weight: 700;
     }
     .hint {
@@ -91,7 +72,6 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
   `,
 })
 export class DropZone {
-  readonly compact = input(false);
   readonly fileSelected = output<File>();
   protected readonly dragging = signal(false);
 

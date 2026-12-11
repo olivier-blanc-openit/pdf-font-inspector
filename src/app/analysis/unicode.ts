@@ -90,13 +90,6 @@ export function formatCodePoint(codePoint: number): string {
   return `U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
-/** "U+0020, U+0028–U+002A, U+00E7" */
-export function formatCodePointRanges(codePoints: readonly number[]): string {
-  return compactRanges(codePoints)
-    .map(([start, end]) => (start === end ? formatCodePoint(start) : `${formatCodePoint(start)}–${formatCodePoint(end)}`))
-    .join(', ');
-}
-
 /** True when the character can be shown as itself (not a control, space, mark or private-use code point). */
 export function isPrintable(codePoint: number): boolean {
   if (codePoint <= 0x20 || (codePoint >= 0x7f && codePoint <= 0xa0) || codePoint === 0xad) return false;

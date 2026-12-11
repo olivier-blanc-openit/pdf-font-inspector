@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockName, characterRows, compactRanges, formatCodePointRanges, groupByBlock, MAX_SHOWN_PER_ROW } from './unicode';
+import { blockName, characterRows, compactRanges, groupByBlock, MAX_SHOWN_PER_ROW } from './unicode';
 
 describe('unicode helpers', () => {
   it('names blocks', () => {
@@ -23,7 +23,6 @@ describe('unicode helpers', () => {
       [0x41, 0x43],
       [0x45, 0x45],
     ]);
-    expect(formatCodePointRanges([0x20, 0x28, 0x29, 0x2a, 0xe7])).toBe('U+0020, U+0028–U+002A, U+00E7');
   });
 
   it('builds one row per range within each block', () => {
