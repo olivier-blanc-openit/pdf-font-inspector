@@ -78,7 +78,10 @@ function verdictFor(counts: Record<EmbeddingCategory, number>, fontCount: number
     return {
       tone: 'danger',
       headline: `${plural(restricted, 'font')} with a restricted license ${restricted === 1 ? 'is' : 'are'} embedded`,
-      detail: 'Their license forbids embedding them in a document (fsType 2, restricted license).',
+      detail:
+        restricted === 1
+          ? 'Its license forbids embedding it in a document (fsType 2, restricted license).'
+          : 'Their license forbids embedding them in a document (fsType 2, restricted license).',
     };
   }
   const missing = counts['not-embedded'];

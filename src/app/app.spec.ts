@@ -110,17 +110,18 @@ describe('App', () => {
     expect(details.textContent).toContain('0 — Installable');
     expect(details.textContent).toContain('10 glyphs (4 drawn, 6 empty slots)');
     expect(details.textContent).not.toContain('License');
-    // Characters from the ToUnicode map, by Unicode block, with their values.
+    // Characters from the ToUnicode map: a table, one row per range, by Unicode block.
     expect(visibleText(details)).toContain('7 characters');
-    // Read as screen readers do: the hidden separators give "space, A to D".
-    const blocks = [...details.querySelectorAll('.block')].map((b) =>
-      [...b.children].map((part) => (part.textContent ?? '').replace(/\s+/g, ' ').trim()).join(' '),
+    const rows = [...details.querySelectorAll('table.chars tbody tr')].map((tr) =>
+      [...tr.children].map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim()),
     );
-    expect(blocks).toEqual([
-      'Basic Latin (5) space, A to D U+0020, U+0041–U+0044',
-      'Latin-1 Supplement (1) é U+00E9',
-      'General Punctuation (1) ’ U+2019',
+    expect(rows).toEqual([
+      ['Basic Latin', 'U+0020', 'space'],
+      ['U+0041–U+0044', 'A B C D'],
+      ['Latin-1 Supplement', 'U+00E9', 'é'],
+      ['General Punctuation', 'U+2019', '’'],
     ]);
+    expect(details.querySelector('table.chars tbody th')?.getAttribute('rowspan')).toBe('2');
     // Each sfnt table name explains itself.
     const tableTerms = [...details.querySelectorAll('.tags .term')];
     expect(tableTerms.map((t) => t.textContent?.trim())).toEqual(['OS/2', 'cvt', 'glyf', 'name', 'cmap', 'post']);
