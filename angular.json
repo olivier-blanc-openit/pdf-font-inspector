@@ -58,13 +58,19 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "800kB",
-                  "maximumError": "1.5MB"
+                  "maximumWarning": "650kB",
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "6kB",
                   "maximumError": "10kB"
+                },
+                {
+                  "type": "bundle",
+                  "name": "analysis-worker",
+                  "maximumWarning": "750kB",
+                  "maximumError": "1MB"
                 }
               ],
               "outputHashing": "all",
