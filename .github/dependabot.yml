@@ -12,6 +12,13 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: deps
+    ignore:
+      # Angular pins the TypeScript range (Angular 22: >=6.0 <6.1); it moves with `ng update`.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # The Node types follow the Node version chosen in .nvmrc, not the reverse.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       angular:
         patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*']

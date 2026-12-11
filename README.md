@@ -14,9 +14,10 @@ Live site: <https://olivier-blanc-openit.github.io/pdf-font-inspector/> (desktop
 
 ## Run it
 
-Node 22.22.3+, 24.15+ or 26+ (`.nvmrc`: 26).
+Node 22.22.3+, 24.15+ or 26+. With [nvm](https://github.com/nvm-sh/nvm), `nvm install` then `nvm use` pick the version in `.nvmrc` (26).
 
 ```bash
+nvm install && nvm use
 npm ci
 npm start          # dev server, http://localhost:4200
 npm run preview    # production build (strict CSP) served on http://localhost:8080
