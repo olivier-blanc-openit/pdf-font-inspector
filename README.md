@@ -31,6 +31,10 @@ They are skipped when the fixtures are absent, as in CI.
 Every push to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml): install, test, build, publish to GitHub Pages.
 One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
+Dependabot proposes weekly updates (npm and GitHub Actions, [.github/dependabot.yml](.github/dependabot.yml)) and security fixes.
+Minor and patch updates are merged automatically once the tests pass; major updates wait for a review.
+The site is also republished every Tuesday, so that merged updates go live.
+
 ## Privacy
 
 - **In the tab**: the file is read in a Web Worker. Nothing is uploaded or stored, and there are no analytics, no cookies and no external resources.
