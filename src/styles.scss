@@ -196,3 +196,39 @@ a {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Key/value lists (document metadata, font details): one column, label left, value right. */
+dl.kv {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  margin: 0;
+  font-size: 0.875rem;
+
+  dt,
+  dd {
+    padding: 0.4375rem 0;
+    border-block-end: 1px solid var(--app-border);
+  }
+
+  dt {
+    color: var(--tui-text-secondary);
+    padding-inline-end: 1rem;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dt:last-of-type,
+  dd:last-of-type {
+    border-block-end: 0;
+  }
+}
+
+/* Taiga hints: readable width for explanations. */
+tui-hint {
+  max-width: 22rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
