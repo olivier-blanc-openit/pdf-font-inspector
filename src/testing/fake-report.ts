@@ -32,6 +32,7 @@ export function fakeFont(overrides: Partial<FontObject> = {}): FontObject {
     glyphCount: 10,
     encoding: 'Identity-H',
     toUnicode: true,
+    characters: { codePoints: [0x20, 0x41, 0x42, 0x43, 0x44, 0xe9, 0x2019], truncated: false },
     standard14: false,
     pages: [1, 2, 3],
     alerts: [],

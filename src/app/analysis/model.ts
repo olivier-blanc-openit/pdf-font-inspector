@@ -72,6 +72,12 @@ export interface FontObject {
   readonly glyphCount: number | null;
   readonly encoding: string;
   readonly toUnicode: boolean;
+  /**
+   * Characters the ToUnicode map gives for this font's glyphs (sorted code
+   * points). For a subset or a Type 3 font, the characters actually in the file.
+   * Null without a readable ToUnicode map.
+   */
+  readonly characters: { readonly codePoints: number[]; readonly truncated: boolean } | null;
   /** True for one of the 14 standard PDF fonts. */
   readonly standard14: boolean;
   /** 1-based page numbers where the font is declared (directly or indirectly). */
