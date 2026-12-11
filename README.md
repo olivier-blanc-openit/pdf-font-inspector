@@ -13,7 +13,7 @@ The structural choices are recorded in [docs/adr/](docs/adr/README.md).
 
 ## Use it locally
 
-Requirements: Node.js 22 or later, and npm.
+Requirements: Node.js 22.22.3+, 24.15+ or 26+ (the versions Angular 22 supports; `.nvmrc` selects 26, the current LTS, for nvm and CI), and npm.
 
 ```bash
 npm ci
@@ -125,24 +125,42 @@ Both tools use the same heuristic for subsets: the `ABCDEF+` prefix.
 - **Memory**: the whole file is loaded in the tab. Above 100 MB, the tool asks for confirmation first.
 - `npm audit` reports a moderate issue in `minimatch`. It is pulled in by Taiga UI's schematics (`ng-morph`), a development-time tool, and is not part of the built site.
 
-## Deploy to GitHub Pages (not done yet)
+## Deploy to GitHub Pages
 
-The production build is a static folder (`dist/pdf-font-inspector/browser`) with a relative base URL, so it works under `https://<user>.github.io/pdf-font-inspector/` as is.
-What remains:
+The production build is a static folder (`dist/pdf-font-inspector/browser`) with a relative base URL,
+so it works under `https://<user>.github.io/pdf-font-inspector/`, or any other sub-path, as is.
 
-1. Create the GitHub repository, add it as a remote and push `main`.
-2. Add a workflow (for example `.github/workflows/pages.yml`) that runs on `main`:
-   - `actions/checkout`;
-   - `actions/setup-node` (Node 22, npm cache);
-   - `npm ci`;
-   - `npm test` (the integration tests skip themselves without the private PDFs);
-   - `npm run build`;
-   - `actions/upload-pages-artifact` with `path: dist/pdf-font-inspector/browser`;
-   - `actions/deploy-pages`.
-3. In the repository settings, set **Pages → Source** to **GitHub Actions**.
-4. Optionally, add a link to the source repository in the page footer.
+### What is automated
+
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml) runs on every push to `main`,
+and on demand (**Actions → Deploy to GitHub Pages → Run workflow**):
+
+1. The `build` job, with read-only access to the repository:
+   - installs Node from [.nvmrc](.nvmrc) and restores the npm cache;
+   - runs `npm ci`, then `npm test` (the integration tests skip themselves without the private PDFs);
+   - runs `npm run build` and uploads `dist/pdf-font-inspector/browser`, plus `3rdpartylicenses.txt`, as the Pages artifact.
+2. The `deploy` job, the only one allowed to publish, deploys that artifact to the `github-pages` environment.
+
+A failing test stops the deployment. A deployment in progress is never cancelled: a newer push waits for it.
+GitHub only lets `main` deploy to the `github-pages` environment, so running the workflow from another branch fails at the `deploy` job.
 
 No `404.html` and no `.nojekyll` are needed: the app has no routes, and an Actions deployment does not run Jekyll.
+
+### One-time manual steps
+
+1. Create an empty repository on GitHub, for example `pdf-font-inspector`, without a README, license or `.gitignore` (they are already here).
+   GitHub Pages on a private repository needs a paid plan.
+2. Add it as a remote and push `main`:
+
+   ```bash
+   git remote add origin git@github.com:<user>/pdf-font-inspector.git
+   git push -u origin main
+   ```
+
+3. In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+4. If the first run (started by the push) failed because Pages was not enabled yet, re-run it: **Actions → Deploy to GitHub Pages → Re-run all jobs**.
+   The site is then at `https://<user>.github.io/pdf-font-inspector/`, and the run summary links to it.
+5. Optionally, add a link to the source repository in the page footer.
 
 ## License
 
@@ -155,6 +173,6 @@ Third-party components:
 - `@cantoo/pdf-lib` and its dependencies (MIT);
 - Poppins and Nunito Sans (SIL Open Font License 1.1, via `@fontsource`).
 
-The production build writes their notices to `3rdpartylicenses.txt`.
+The production build writes their notices to `3rdpartylicenses.txt`, which the deployed site serves next to `index.html`.
 
 No code, name or visual identity was taken from Wakamai Fondue, which only inspired the approach: drop a file, everything is analyzed locally, and the result is explained in plain terms.
