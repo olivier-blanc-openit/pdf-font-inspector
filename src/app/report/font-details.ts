@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TuiIcon } from '@taiga-ui/core';
 import { FontGroup } from '../analysis/model';
-import { declaredLicense, formatPageRanges, pdfTypeLabel, fsTypeLabel, glyphLabel, programLabel, safeUrl, sizeLabel } from './format';
+import { formatPageRanges, pdfTypeLabel, fsTypeLabel, glyphLabel, programLabel, safeUrl, sizeLabel } from './format';
 import { CHARACTERS_HELP, GLOSSARY, sfntTableHelp } from './glossary';
 import { CharacterItem, characterItems, formatCodePointRanges, groupByBlock } from '../analysis/unicode';
 import { Term } from './term';
@@ -194,12 +194,7 @@ export class FontDetails {
     add(!!names.notice && names.notice !== names.copyright && { label: 'Notice', value: names.notice });
     add(!!names.trademark && { label: 'Trademark', value: names.trademark });
     add(!!names.manufacturer && { label: 'Manufacturer', value: names.manufacturer });
-    const license = declaredLicense(font);
-    add({
-      label: 'License',
-      value: names.license ?? (license ? '' : 'Not stated in the file.'),
-      help: GLOSSARY.license,
-    });
+    add(!!names.license && { label: 'License', value: names.license!, help: GLOSSARY.license });
     add(!!names.licenseUrl && { label: 'License URL', value: names.licenseUrl, href: safeUrl(names.licenseUrl) });
     add({ label: 'Permissions (fsType)', value: fsTypeLabel(font), help: GLOSSARY.permissions });
     add({
