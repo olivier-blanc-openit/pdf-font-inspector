@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>PDF Font Inspector</title>
+  <!-- Original icon: a magnifying glass inspecting a letter. OpenIT palette. -->
+  <rect width="64" height="64" rx="14" fill="#27325C"/>
+  <line x1="38.5" y1="38.5" x2="53" y2="53" stroke="#8FB8D4" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="27" cy="27" r="16" fill="#F5FAFB" stroke="#8FB8D4" stroke-width="5"/>
+  <path d="M19.5 36 L27 17.5 L34.5 36 M22.6 29.2 H31.4" fill="none" stroke="#27325C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
